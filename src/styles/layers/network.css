@@ -1,0 +1,228 @@
+/* ==========================================================================
+   Layer: sections (network) — Pars III Blueprint Plate & VLSM/SVI Inspector
+   ========================================================================== */
+
+.blueprint-plate {
+  background: var(--surface-folio);
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--gold);
+  border-radius: var(--radius-md);
+  padding: 1.35rem 1.4rem;
+  box-shadow: var(--shadow-folio);
+  margin-bottom: 1.9rem;
+}
+
+.blueprint-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.9rem;
+}
+
+.blueprint-caption {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+[data-theme="light"] .blueprint-caption {
+  color: var(--gold);
+}
+
+.blueprint-scale {
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.blueprint-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.topo-svg-wrap {
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem;
+}
+
+.topo-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.topo-node {
+  cursor: pointer;
+}
+
+.topo-node rect {
+  transition: stroke 200ms ease, stroke-width 200ms ease;
+}
+
+.topo-node:hover rect,
+.topo-node.is-selected rect {
+  stroke: var(--gold-bright);
+  stroke-width: 2.2;
+}
+
+.topo-link {
+  stroke: var(--svg-muted);
+  stroke-width: 1.8;
+  transition: stroke 220ms ease, opacity 220ms ease;
+}
+
+.topo-link--active {
+  stroke: var(--gold-bright);
+  stroke-width: 2.4;
+}
+
+[data-theme="light"] .topo-link--active {
+  stroke: var(--gold);
+}
+
+.topo-link--flow {
+  stroke-dasharray: 8 4;
+  animation: packet-flow 1.8s linear infinite;
+}
+
+@keyframes packet-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.topo-link--fault {
+  stroke: var(--wax-bright);
+  stroke-dasharray: 5 4;
+  opacity: 0.78;
+}
+
+.topo-link--standby {
+  stroke: var(--svg-muted);
+  stroke-dasharray: 4 4;
+  opacity: 0.72;
+}
+
+.network-lower-grid {
+  display: grid;
+  grid-template-columns: 0.96fr 1.04fr;
+  gap: 2.2rem;
+  align-items: start;
+}
+
+.node-inspector-box {
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.85rem;
+}
+
+.node-inspector-role {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+  margin-bottom: 0.15rem;
+}
+
+[data-theme="light"] .node-inspector-role {
+  color: var(--gold);
+}
+
+.node-inspector-title {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+}
+
+.node-inspector-ifaces {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--trace);
+  margin-bottom: 0.35rem;
+  overflow-wrap: anywhere;
+}
+
+.node-inspector-detail {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+}
+
+.vlsm-slice-box {
+  margin-bottom: 0.85rem;
+}
+
+.vlsm-box-title {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-bottom: 0.42rem;
+}
+
+.vlsm-slice-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  margin-bottom: 0.55rem;
+}
+
+.vlsm-slice-btn {
+  padding: 0.28rem 0.62rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: var(--surface-inset);
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition), color var(--transition);
+}
+
+.vlsm-slice-btn:hover,
+.vlsm-slice-btn.is-active {
+  border-color: var(--gold-bright);
+  background: var(--gold-soft);
+  color: var(--ink);
+}
+
+.vlsm-slice-body {
+  padding: 0.6rem 0.72rem;
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  font-size: 0.84rem;
+}
+
+.vlsm-slice-body code {
+  display: block;
+  font-size: 0.71rem;
+  color: var(--gold-bright);
+  margin-bottom: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+[data-theme="light"] .vlsm-slice-body code {
+  color: var(--gold);
+}
+
+.vlsm-slice-body p {
+  margin: 0 0 0.28rem;
+  color: var(--ink-muted);
+}
+
+.vlsm-slice-body .vlsm-acl-line {
+  margin-bottom: 0;
+  color: var(--ink);
+}

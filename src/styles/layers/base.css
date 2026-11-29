@@ -1,0 +1,57 @@
+/* ==========================================================================
+   Layer: base — Document Defaults, Selection & Global :focus-visible
+   ========================================================================== */
+
+body {
+  margin: 0;
+  background-color: var(--surface-void);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 16.5px;
+  line-height: 1.68;
+  font-variant-numeric: tabular-nums;
+  overflow-x: clip;
+  max-width: 100%;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--ink-on-gold);
+}
+
+[data-theme="light"] ::selection {
+  background: var(--navy);
+  color: var(--ink-on-navy);
+}
+
+a {
+  color: var(--gold-bright);
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 4px;
+  transition: color var(--transition);
+}
+
+[data-theme="light"] a {
+  color: var(--gold);
+}
+
+a:hover {
+  color: var(--ink);
+}
+
+code,
+pre {
+  font-family: var(--font-mono);
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+[data-theme="light"] :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: var(--navy);
+}

@@ -1,0 +1,157 @@
+/* ==========================================================================
+   Layer: sections (forensics) — Pars II Binary Map & SDNA Chain
+   ========================================================================== */
+
+.forensics-layout {
+  display: grid;
+  grid-template-columns: 0.86fr 1.14fr;
+  gap: 2.35rem;
+  align-items: start;
+}
+
+.binary-map-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-bottom: 0.8rem;
+}
+
+.binary-segment {
+  padding: 0.38rem 0.48rem;
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--surface-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.binary-segment.is-lit {
+  border-color: var(--wax-bright);
+  border-top-color: var(--wax-bright);
+  background: var(--wax-soft);
+}
+
+.binary-seg-title {
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.binary-seg-meta {
+  font-size: 0.62rem;
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chain-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.42rem;
+  margin-bottom: 0.82rem;
+}
+
+.chain-step-btn {
+  text-align: left;
+  padding: 0.48rem 0.58rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: var(--surface-vellum);
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color var(--transition), background-color var(--transition), color var(--transition);
+}
+
+.chain-step-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.chain-step-btn.is-active {
+  border-color: var(--gold-bright);
+  background: var(--gold-soft);
+  color: var(--ink);
+}
+
+.chain-step-num {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.68rem;
+  color: var(--gold-bright);
+}
+
+[data-theme="light"] .chain-step-num {
+  color: var(--gold);
+}
+
+.forensic-inspector {
+  min-width: 0;
+  max-width: 100%;
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 0.85rem;
+}
+
+.forensic-source-ref {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--ink-subtle);
+  margin-bottom: 0.2rem;
+  overflow-wrap: anywhere;
+}
+
+.forensic-symbol {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+  margin-bottom: 0.38rem;
+  overflow-wrap: anywhere;
+}
+
+[data-theme="light"] .forensic-symbol {
+  color: var(--gold);
+}
+
+.forensic-desc {
+  margin: 0 0 0.62rem;
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+
+.forensic-hex {
+  margin: 0;
+  padding: 0.52rem 0.7rem;
+  background: var(--surface-folio);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  font-size: 0.69rem;
+  color: var(--trace);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+.forensic-step-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}

@@ -1,0 +1,156 @@
+/* ==========================================================================
+   Layer: components (workbench-tabs) — Data Tables, Workbench & Dossier Tabs
+   ========================================================================== */
+
+.table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 0.46rem 0.55rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table th {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  color: var(--gold-bright);
+  font-size: 0.74rem;
+}
+
+[data-theme="light"] .data-table th {
+  color: var(--gold);
+}
+
+/* Engraved Instrument Plate (Crisp 8px bookbinding corners + top hairline accent) */
+.workbench-folio {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--surface-folio);
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--gold);
+  border-radius: var(--radius-md);
+  padding: 1.35rem 1.4rem;
+  box-shadow: var(--shadow-folio);
+}
+
+.workbench-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.9rem;
+}
+
+.workbench-name {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+}
+
+[data-theme="light"] .workbench-name {
+  color: var(--gold);
+}
+
+.workbench-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.9rem 0;
+}
+
+.log-console {
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 0.62rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  max-height: 146px;
+  overflow-y: auto;
+}
+
+.log-line {
+  margin-bottom: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.log-line--ok { color: var(--ok); }
+.log-line--warn { color: var(--alta); }
+.log-line--crit { color: var(--wax-bright); }
+.log-line--info { color: var(--trace); }
+
+/* Inked Manuscript Section Tabs (Replaces SaaS rounded pill buttons) */
+.dossier-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.15rem;
+  margin-bottom: 1.05rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.dossier-tab-btn {
+  padding: 0.42rem 0.1rem 0.58rem;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.dossier-tab-btn:hover {
+  color: var(--ink);
+}
+
+.dossier-tab-btn.is-active {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--gold-bright);
+}
+
+[data-theme="light"] .dossier-tab-btn.is-active {
+  border-bottom-color: var(--gold);
+}
+
+.tab-sec {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.78rem;
+  color: var(--gold-bright);
+}
+
+[data-theme="light"] .tab-sec {
+  color: var(--gold);
+}
+
+.tab-panel {
+  min-width: 0;
+  max-width: 100%;
+}
