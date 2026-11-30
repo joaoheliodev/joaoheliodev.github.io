@@ -59,7 +59,6 @@ export function SectionNetwork() {
     role: 'button' as const,
     tabIndex: 0,
     'aria-pressed': selectedNode === key,
-    'aria-label': `${CISCO_NODES[key].title}. ${CISCO_NODES[key].role}`,
     onClick: () => setSelectedNode(key),
     onKeyDown: (e: KeyboardEvent<SVGGElement>) => {
       if (e.key === 'Enter' || e.key === ' ') {
