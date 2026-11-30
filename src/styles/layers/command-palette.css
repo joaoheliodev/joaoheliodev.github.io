@@ -86,7 +86,7 @@
   background: var(--surface-inset);
   border: 1px solid var(--border);
   border-radius: var(--radius-xs);
-  font-size: 0.73rem;
+  font-size: 0.75rem;
   line-height: 1.5;
   color: var(--ink-muted);
   white-space: pre-wrap;
@@ -123,6 +123,6 @@
 }
 
 .palette-cmd-hint {
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   color: var(--ink-subtle);
 }

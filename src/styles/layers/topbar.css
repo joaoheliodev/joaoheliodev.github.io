@@ -62,7 +62,7 @@
 .brand-folio {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--ink-muted);
 }
 
@@ -78,6 +78,9 @@
   font-weight: 500;
   text-decoration: none;
   color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
   padding: 0.28rem 0.1rem;
   border-bottom: 1.5px solid transparent;
   transition: color var(--transition), border-color var(--transition);
@@ -100,6 +103,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.42rem;
+  min-height: 32px;
   padding: 0.38rem 0.76rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -167,8 +171,8 @@
 }
 
 .nav-overlay {
-  position: fixed;
-  top: 59px;
+  position: absolute;
+  top: 100%;
   left: 0;
   right: 0;
   background: var(--surface-folio);
@@ -232,4 +236,33 @@
 .nav-overlay-text em {
   font-size: 0.8rem;
   color: var(--ink-muted);
+}
+
+/* Mobile: keep accessible names, hide labels visually (sr-only) and anchor the drawer.
+   !important in this earlier layer deliberately wins over the later `overrides` layer. */
+@media (max-width: 640px) {
+  .chrome-btn-label,
+  .menu-word {
+    display: inline !important;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .chrome-btn,
+  .chrome-menu-toggle {
+    min-width: 36px;
+    min-height: 36px;
+    justify-content: center;
+  }
+
+  .nav-overlay {
+    top: 100% !important;
+  }
 }

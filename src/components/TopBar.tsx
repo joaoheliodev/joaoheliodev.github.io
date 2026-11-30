@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ThemeMode } from '../data/codexData';
 
 interface TopBarProps {
@@ -22,14 +22,29 @@ const NAV_CHAPTERS = [
 export function TopBar({ theme, onToggleTheme, onOpenPalette }: TopBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const prefersReduced = useReducedMotion();
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false);
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      const node = e.target as Node | null;
+      if (!node) return;
+      if (drawerRef.current?.contains(node) || toggleRef.current?.contains(node)) return;
+      setMenuOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
   }, [menuOpen]);
 
   return (
@@ -38,7 +53,6 @@ export function TopBar({ theme, onToggleTheme, onOpenPalette }: TopBarProps) {
         <a
           className="brand"
           href="#prologus"
-          aria-label="Início — João Hélio"
           onClick={() => setMenuOpen(false)}
         >
           <span className="brand-chirho" aria-hidden="true">
@@ -46,14 +60,16 @@ export function TopBar({ theme, onToggleTheme, onOpenPalette }: TopBarProps) {
           </span>
           <span className="brand-wordmark">
             <span className="brand-name">João Hélio</span>
-            <span className="brand-folio">Codex Custodis</span>
+            <span className="brand-folio" lang="la">
+              Codex Custodis
+            </span>
           </span>
         </a>
 
         <nav className="topbar-tabs" aria-label="Atalhos principais">
-          <a href="#tabula-3d">Tabula 3D</a>
+          <a href="#tabula-3d">Competências (3D)</a>
           <a href="#pars-i">Dossiês</a>
-          <a href="#github-archive">Index Codicum</a>
+          <a href="#github-archive">Repositórios</a>
           <a href="#colophon">Contato</a>
         </nav>
 
@@ -100,8 +116,10 @@ export function TopBar({ theme, onToggleTheme, onOpenPalette }: TopBarProps) {
 
           <button
             type="button"
+            ref={toggleRef}
             className="chrome-menu-toggle"
             aria-expanded={menuOpen}
+            aria-controls="codex-nav-drawer"
             aria-label={menuOpen ? 'Fechar sumário' : 'Abrir sumário'}
             onClick={() => setMenuOpen((prev) => !prev)}
           >
@@ -114,6 +132,8 @@ export function TopBar({ theme, onToggleTheme, onOpenPalette }: TopBarProps) {
       <AnimatePresence>
         {menuOpen && (
           <motion.div
+            id="codex-nav-drawer"
+            ref={drawerRef}
             className="nav-overlay"
             initial={
               prefersReduced
@@ -130,7 +150,7 @@ export function TopBar({ theme, onToggleTheme, onOpenPalette }: TopBarProps) {
                 ? { opacity: 0 }
                 : { opacity: 0, clipPath: 'inset(0 0 100% 0)' }
             }
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: prefersReduced ? 0.01 : 0.28, ease: [0.22, 1, 0.36, 1] }}
           >
             <nav className="container nav-overlay-grid" aria-label="Sumário dos fólios">
               {NAV_CHAPTERS.map((item) => (
@@ -143,7 +163,7 @@ export function TopBar({ theme, onToggleTheme, onOpenPalette }: TopBarProps) {
                   <span className="nav-overlay-roman">{item.roman}</span>
                   <span className="nav-overlay-text">
                     <strong>{item.title}</strong>
-                    <em>{item.latin}</em>
+                    <em lang="la">{item.latin}</em>
                   </span>
                 </a>
               ))}

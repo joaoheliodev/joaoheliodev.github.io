@@ -63,6 +63,53 @@
   color: var(--gold);
 }
 
+.hero-open-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.8rem;
+  border: 1px solid var(--gold-bright);
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+[data-theme="light"] .hero-open-badge {
+  border-color: var(--gold);
+}
+
+.hero-latin-gloss {
+  margin: 0 0 0.85rem;
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+}
+
+.hero-latin-gloss em {
+  font-family: var(--font-serif);
+  color: var(--gold-bright);
+}
+
+[data-theme="light"] .hero-latin-gloss em {
+  color: var(--gold);
+}
+
+.hero-role {
+  margin: 0.6rem 0 0.8rem;
+  font-family: var(--font-sans);
+  font-size: clamp(1.02rem, 1.6vw, 1.22rem);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+  max-width: 40ch;
+}
+
+.hero-secondary-link {
+  margin: 0 0 1.4rem;
+}
+
 .hero-title {
   font-family: var(--font-display);
   font-optical-sizing: auto;
@@ -159,7 +206,7 @@
 }
 
 .roman-seal-lbl {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--ink-muted);
   overflow: hidden;
   text-overflow: ellipsis;
