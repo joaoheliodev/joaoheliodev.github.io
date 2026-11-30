@@ -26,6 +26,7 @@ export default tseslint.config(
   {
     ignores: [
       'dist/**',
+      'public/**',
       'node_modules/**',
       '.review/**',
       '.preflight/**',
@@ -70,15 +71,6 @@ export default tseslint.config(
         { prefer: 'type-imports', fixStyle: 'inline-type-imports' },
       ],
       '@typescript-eslint/no-floating-promises': 'error',
-    },
-  },
-  {
-    // Exceção pontual da Onda 0 para a corrida fontsReady pré-existente em CodexSanctuary3D.tsx
-    // (rastreada em O1-01 / O2-01); módulos novos em src/scene/* herdam error.
-    files: ['src/components/CodexSanctuary3D.tsx'],
-    rules: {
-      '@typescript-eslint/no-floating-promises': 'warn',
-      '@typescript-eslint/no-misused-promises': 'warn',
     },
   },
   {

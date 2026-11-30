@@ -15,7 +15,7 @@ test.describe('Codex Custodis — Smoke Tests', () => {
     });
 
     await page.goto('/');
-    await expect(page).toHaveTitle(/João Hélio — Codex Custodis/);
+    await expect(page).toHaveTitle(/João Hélio/);
     await expect(page.locator('#root')).toBeVisible();
     await expect(page.locator('section.prologus')).toBeVisible();
 

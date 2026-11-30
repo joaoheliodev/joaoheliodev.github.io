@@ -50,7 +50,7 @@ export function CodexSanctuary3D({
   useEffect(() => {
     let alive = true;
     let fontFallbackTimer = 0;
-    if (document.fonts && document.fonts.ready) {
+    if ('fonts' in document) {
       const timeoutPromise = new Promise<void>((resolve) => {
         fontFallbackTimer = window.setTimeout(resolve, 1200);
       });
