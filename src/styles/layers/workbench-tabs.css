@@ -13,7 +13,7 @@
   width: 100%;
   border-collapse: collapse;
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.8rem;
 }
 
 .data-table th,
@@ -27,7 +27,7 @@
   font-family: var(--font-sans);
   font-weight: 600;
   color: var(--gold-bright);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
 }
 
 [data-theme="light"] .data-table th {
@@ -82,7 +82,7 @@
   border-radius: var(--radius-xs);
   padding: 0.62rem 0.75rem;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   line-height: 1.5;
   color: var(--ink-muted);
   max-height: 146px;
@@ -153,4 +153,10 @@
 .tab-panel {
   min-width: 0;
   max-width: 100%;
+}
+
+.dossier-tab-btn,
+.chain-step-btn,
+.vlsm-slice-btn {
+  min-height: 28px;
 }

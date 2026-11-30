@@ -126,7 +126,7 @@
 }
 
 .node-inspector-role {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--gold-bright);
   margin-bottom: 0.15rem;
@@ -146,7 +146,7 @@
 
 .node-inspector-ifaces {
   display: block;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   color: var(--trace);
   margin-bottom: 0.35rem;
   overflow-wrap: anywhere;
@@ -164,7 +164,7 @@
 
 .vlsm-box-title {
   display: block;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--ink-muted);
   margin-bottom: 0.42rem;
@@ -184,7 +184,7 @@
   background: var(--surface-inset);
   color: var(--ink-muted);
   font-family: var(--font-sans);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 500;
   cursor: pointer;
   transition: border-color var(--transition), background-color var(--transition), color var(--transition);
@@ -207,7 +207,7 @@
 
 .vlsm-slice-body code {
   display: block;
-  font-size: 0.71rem;
+  font-size: 0.75rem;
   color: var(--gold-bright);
   margin-bottom: 0.25rem;
   overflow-wrap: anywhere;
@@ -225,4 +225,19 @@
 .vlsm-slice-body .vlsm-acl-line {
   margin-bottom: 0;
   color: var(--ink);
+}
+
+.topo-node:focus-visible {
+  outline: none;
+}
+
+.topo-node:focus-visible rect {
+  stroke: var(--ink);
+  stroke-width: 3;
+  paint-order: stroke;
+}
+
+.topo-svg-wrap:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
 }
