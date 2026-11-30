@@ -38,7 +38,9 @@ export function DossierTabList<T extends string>({
 
   const focusTab = (index: number) => {
     const next = (index + tabs.length) % tabs.length;
-    onChange(tabs[next].id);
+    const nextTab = tabs[next];
+    if (!nextTab) return;
+    onChange(nextTab.id);
     refs.current[next]?.focus();
   };
 

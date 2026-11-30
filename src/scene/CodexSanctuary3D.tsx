@@ -210,6 +210,7 @@ export function SanctuaryCanvasStage({
 
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     reducedMotionRef.current = mq.matches;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza o frameloop com o estado externo (matchMedia/visibilidade) na montagem
     recomputeFrameloop(tierConfig.demandInDenseChapters);
 
     const onMotionChange = (e: MediaQueryListEvent) => {

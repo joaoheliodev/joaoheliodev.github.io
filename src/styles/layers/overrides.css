@@ -103,13 +103,7 @@
     font-size: 0.75rem;
   }
 
-  .chrome-btn-label,
-  .menu-word {
-    display: none;
-  }
-
   .nav-overlay {
-    top: 50px;
     padding: 1.1rem 0 1.4rem;
   }
 

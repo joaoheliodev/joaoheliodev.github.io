@@ -5,23 +5,6 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 
-function toWarnRules(rules = {}) {
-  return Object.fromEntries(
-    Object.entries(rules).map(([rule, config]) => {
-      if (Array.isArray(config)) {
-        return [rule, config[0] === 'off' ? 'off' : ['warn', ...config.slice(1)]];
-      }
-      return [rule, config === 'off' ? 'off' : 'warn'];
-    })
-  );
-}
-
-const jsxA11yWarnRules = toWarnRules(jsxA11y.flatConfigs.recommended.rules);
-
-const stylisticWarnConfigs = tseslint.configs.stylisticTypeChecked.map((cfg) =>
-  cfg.rules ? { ...cfg, rules: toWarnRules(cfg.rules) } : cfg
-);
-
 export default tseslint.config(
   {
     ignores: [
@@ -37,7 +20,7 @@ export default tseslint.config(
   },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
-  ...stylisticWarnConfigs,
+  ...tseslint.configs.stylisticTypeChecked,
   {
     files: ['src/**/*.{ts,tsx}', 'e2e/**/*.ts'],
     languageOptions: {
@@ -56,18 +39,16 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      // Regras do React Compiler (v7) sobre mutação imperativa R3F/Three e sync setState
-      // mantidas em warn até a decomposição da Onda 1/2; rules-of-hooks permanece error.
-      'react-hooks/immutability': 'warn',
-      'react-hooks/set-state-in-effect': 'warn',
-      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
-      ...jsxA11yWarnRules,
+      'react-refresh/only-export-components': ['error', { allowConstantExport: true }],
+      ...jsxA11y.flatConfigs.recommended.rules,
+      // Containers roláveis acessíveis por teclado (role="region" + aria-label).
+      'jsx-a11y/no-noninteractive-tabindex': ['error', { tags: [], roles: ['tabpanel', 'region'] }],
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
       '@typescript-eslint/consistent-type-imports': [
-        'warn',
+        'error',
         { prefer: 'type-imports', fixStyle: 'inline-type-imports' },
       ],
       '@typescript-eslint/no-floating-promises': 'error',

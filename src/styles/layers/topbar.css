@@ -238,12 +238,11 @@
   color: var(--ink-muted);
 }
 
-/* Mobile: keep accessible names, hide labels visually (sr-only) and anchor the drawer.
-   !important in this earlier layer deliberately wins over the later `overrides` layer. */
+/* Mobile: keep accessible names, hide labels visually (sr-only). */
 @media (max-width: 640px) {
   .chrome-btn-label,
   .menu-word {
-    display: inline !important;
+    display: inline;
     position: absolute;
     width: 1px;
     height: 1px;
@@ -260,9 +259,5 @@
     min-width: 36px;
     min-height: 36px;
     justify-content: center;
-  }
-
-  .nav-overlay {
-    top: 100% !important;
   }
 }

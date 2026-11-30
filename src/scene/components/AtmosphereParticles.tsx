@@ -90,7 +90,9 @@ export function DistantMoteField({
     mesh.count = Math.min(MOTE_COUNT, Math.max(0, moteCount));
   }, [moteCount]);
 
+  // eslint-disable-next-line react-hooks/immutability -- Three.js/R3F imperative GPU mutation
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/immutability -- Three.js/R3F imperative GPU mutation
     material.opacity = theme === 'dark' ? 0.24 : 0.2;
     const mesh = meshRef.current;
     if (!mesh) return;
@@ -165,6 +167,7 @@ export function IncenseSmokeField({
   useEffect(() => () => material.dispose(), [material]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/immutability -- Three.js/R3F imperative GPU mutation
     material.opacity = theme === 'dark' ? 0.14 : 0.085;
   }, [material, theme]);
 

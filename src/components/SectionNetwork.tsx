@@ -41,7 +41,7 @@ export function SectionNetwork() {
   const [selectedNode, setSelectedNode] = useState<CiscoNodeKey>('sw1');
   const [failover, setFailover] = useState(false);
   const [activeTab, setActiveTab] = useState<NetTab>('core');
-  const [selectedSliceId, setSelectedSliceId] = useState<string>(CAMPUS_VLAN_SLICES[0].id);
+  const [selectedSliceId, setSelectedSliceId] = useState<string>(CAMPUS_VLAN_SLICES[0]?.id ?? '');
   const [logs, setLogs] = useState<IosLog[]>([
     {
       id: 1,
@@ -84,6 +84,8 @@ export function SectionNetwork() {
       ...prev.slice(0, 4),
     ]);
   };
+
+  if (!activeSlice) return null;
 
   return (
     <section className="chapter-band chapter-band--l3" id="pars-iii">
@@ -546,7 +548,7 @@ export function SectionNetwork() {
                     aria-pressed={s.id === activeSlice.id}
                     onClick={() => setSelectedSliceId(s.id)}
                   >
-                    {s.label.split('—')[0].trim()}
+                    {s.label.split('—')[0]?.trim()}
                   </button>
                 ))}
               </div>

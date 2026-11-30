@@ -43,7 +43,9 @@ export function SectionForensics() {
   const [activeStage, setActiveStage] = useState(0);
   const [activeTab, setActiveTab] = useState<ForensicsTab>('discovery');
 
-  const currentStage = BLEND_STAGES[activeStage];
+  const currentStage = BLEND_STAGES[activeStage] ?? BLEND_STAGES[0];
+
+  if (!currentStage) return null;
 
   return (
     <section className="chapter-band chapter-band--l2" id="pars-ii">
@@ -249,7 +251,7 @@ export function SectionForensics() {
                 className="btn-codex btn-codex--primary btn-compact"
                 onClick={() => setActiveStage((prev) => (prev + 1) % BLEND_STAGES.length)}
               >
-                Próximo elo ({BLEND_STAGES[(activeStage + 1) % BLEND_STAGES.length].numeral})
+                Próximo elo ({BLEND_STAGES[(activeStage + 1) % BLEND_STAGES.length]?.numeral})
               </button>
             </div>
           </div>

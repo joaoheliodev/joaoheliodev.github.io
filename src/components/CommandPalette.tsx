@@ -81,10 +81,10 @@ export function CommandPalette({ open, onClose, theme, onToggleTheme }: CommandP
     const active = document.activeElement;
     if (e.shiftKey && (active === first || !root.contains(active))) {
       e.preventDefault();
-      last.focus();
+      last?.focus();
     } else if (!e.shiftKey && (active === last || !root.contains(active))) {
       e.preventDefault();
-      first.focus();
+      first?.focus();
     }
   };
 

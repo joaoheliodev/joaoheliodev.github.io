@@ -19,7 +19,9 @@ export function CathedralEnvironment({
     Partial<Record<ThemeMode, { texture: Texture; dispose: () => void }>>
   >({});
 
+  // eslint-disable-next-line react-hooks/immutability -- Three.js/R3F imperative GPU mutation
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/immutability -- Three.js/R3F imperative GPU mutation
     gl.toneMapping = NeutralToneMapping;
     gl.toneMappingExposure = theme === 'dark' ? 1.08 : 1.0;
 
@@ -28,6 +30,7 @@ export function CathedralEnvironment({
       entry = createCathedralEnvironmentMap(gl, theme);
       envMapCacheRef.current[theme] = entry;
     }
+    // eslint-disable-next-line react-hooks/immutability -- Three.js/R3F imperative GPU mutation
     scene.environment = entry.texture;
 
     if (!keepDualThemeWarm) {
