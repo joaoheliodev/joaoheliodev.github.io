@@ -11,31 +11,41 @@ const FOLIO_STOPS = [
   { href: '#colophon', code: '§', title: 'Explicit' },
 ];
 
-export function FolioMarginRail() {
+function RailFill({ smooth }: { smooth: boolean }) {
   const { scrollYProgress } = useScroll();
+  return smooth ? <SmoothFill progress={scrollYProgress} /> : <FillBar scaleY={scrollYProgress} />;
+}
+
+function SmoothFill({ progress }: { progress: ReturnType<typeof useScroll>['scrollYProgress'] }) {
+  const scaleY = useSpring(progress, { stiffness: 210, damping: 32, restDelta: 0.001 });
+  return <FillBar scaleY={scaleY} />;
+}
+
+function FillBar({ scaleY }: { scaleY: ReturnType<typeof useScroll>['scrollYProgress'] }) {
+  return <motion.div className="folio-rail-fill" style={{ scaleY }} />;
+}
+
+export function FolioMarginRail() {
   const prefersReduced = useReducedMotion();
 
-  const scaleY = useSpring(scrollYProgress, {
-    stiffness: 210,
-    damping: 32,
-    restDelta: 0.001,
-  });
-
   return (
-    <aside className="folio-margin-rail" aria-label="Índice marginal de fólios">
+    <nav className="folio-margin-rail" aria-label="Índice marginal de fólios">
       <div className="folio-rail-track" aria-hidden="true">
-        <motion.div
-          className="folio-rail-fill"
-          style={{ scaleY: prefersReduced ? scrollYProgress : scaleY }}
-        />
+        <RailFill smooth={!prefersReduced} />
       </div>
-      <nav className="folio-rail-links">
+      <div className="folio-rail-links">
         {FOLIO_STOPS.map((stop) => (
-          <a key={stop.href} href={stop.href} className="folio-rail-link" title={stop.title}>
+          <a
+            key={stop.href}
+            href={stop.href}
+            className="folio-rail-link"
+            title={stop.title}
+            aria-label={stop.title}
+          >
             {stop.code}
           </a>
         ))}
-      </nav>
-    </aside>
+      </div>
+    </nav>
   );
 }

@@ -29,15 +29,64 @@ export function CommandPalette({ open, onClose, theme, onToggleTheme }: CommandP
     'Terminal do Codex pronto. Digite "help" e pressione Enter, ou acione um comando abaixo:'
   );
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const skipRestoreRef = useRef(false);
+  const [prevOpen, setPrevOpen] = useState(open);
   const prefersReduced = useReducedMotion();
   const manifestoHash = useMemo(() => sha256Hex(MANIFESTO_CANON), []);
 
+  // Clear the input whenever the palette opens (state adjusted during render, not in an effect).
+  if (prevOpen !== open) {
+    setPrevOpen(open);
+    if (open) setInput('');
+  }
+
   useEffect(() => {
     if (open) {
-      setInput('');
-      window.setTimeout(() => inputRef.current?.focus(), 20);
+      triggerRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      skipRestoreRef.current = false;
+      const t = window.setTimeout(() => inputRef.current?.focus(), 20);
+      return () => window.clearTimeout(t);
     }
+    const trigger = triggerRef.current;
+    triggerRef.current = null;
+    if (trigger && !skipRestoreRef.current && trigger.isConnected) {
+      trigger.focus();
+    }
+    return undefined;
   }, [open]);
+
+  const handleDialogKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      onClose();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const root = dialogRef.current;
+    if (!root) return;
+    const focusables = Array.from(
+      root.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+      )
+    );
+    if (focusables.length === 0) {
+      e.preventDefault();
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey && (active === first || !root.contains(active))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (active === last || !root.contains(active))) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
 
   const execute = (raw: string) => {
     const cmd = raw.trim().toLowerCase();
@@ -120,8 +169,18 @@ export function CommandPalette({ open, onClose, theme, onToggleTheme }: CommandP
       const targetId = cmd.replace('goto ', '').trim();
       const el = document.getElementById(targetId);
       if (el) {
+        skipRestoreRef.current = true;
         onClose();
-        el.scrollIntoView({ behavior: 'smooth' });
+        el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
+        // The app shell is inert while the palette is open; focus after it is released.
+        window.setTimeout(() => {
+          const hadTabIndex = el.hasAttribute('tabindex');
+          if (!hadTabIndex) {
+            el.setAttribute('tabindex', '-1');
+            el.addEventListener('blur', () => el.removeAttribute('tabindex'), { once: true });
+          }
+          el.focus({ preventScroll: true });
+        }, 60);
       } else {
         setOutput(
           `Fólio "${targetId}" não localizado. Use: prologus, tabula-3d, pars-i, pars-ii, pars-iii, pars-iv, github-archive, colophon.`
@@ -150,14 +209,16 @@ export function CommandPalette({ open, onClose, theme, onToggleTheme }: CommandP
             className="palette-dialog"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="palette-lbl"
+            aria-label="Terminal de consulta do Codex"
+            ref={dialogRef}
+            onKeyDown={handleDialogKeyDown}
             initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.985 }}
             animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
             exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.985 }}
             transition={{ duration: prefersReduced ? 0.01 : 0.22, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="palette-header">
-              <span className="palette-prompt" id="palette-lbl">
+              <span className="palette-prompt" aria-hidden="true">
                 custos@codex:~$
               </span>
               <input
@@ -181,7 +242,7 @@ export function CommandPalette({ open, onClose, theme, onToggleTheme }: CommandP
             </div>
 
             <div className="palette-body">
-              <pre className="palette-output">{output}</pre>
+              <pre className="palette-output" role="status" aria-live="polite" aria-atomic="true">{output}</pre>
               <div className="palette-actions">
                 {SHORTCUTS.map((item) => (
                   <button

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useReducedMotion } from 'motion/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { MANIFESTO_CANON } from '../data/codexData';
 import { sha256Hex } from '../utils/sha256';
 
@@ -14,16 +15,32 @@ export function HeroPrologus() {
   const [verifyStep, setVerifyStep] = useState<'idle' | 'sweeping' | 'verified'>('idle');
   const [litCount, setLitCount] = useState(0);
 
+  const prefersReduced = useReducedMotion();
+  const timersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, []);
+
   const runVerify = () => {
+    timersRef.current.forEach((t) => window.clearTimeout(t));
+    timersRef.current = [];
+    if (prefersReduced) {
+      setLitCount(CHAPTERS.length);
+      setVerifyStep('verified');
+      return;
+    }
     setVerifyStep('sweeping');
     setLitCount(0);
     CHAPTERS.forEach((_, idx) => {
-      window.setTimeout(() => {
+      const id = window.setTimeout(() => {
         setLitCount(idx + 1);
         if (idx === CHAPTERS.length - 1) {
           setVerifyStep('verified');
         }
       }, 105 * (idx + 1));
+      timersRef.current.push(id);
     });
   };
 
@@ -32,10 +49,14 @@ export function HeroPrologus() {
       <div className="container prologus-stage-grid">
         <div className="prologus-copy">
           <div className="hero-folio-sig">
-            <span className="hero-folio-ref">Fólio Prologi — UNIFEOB, Brasil</span>
-            <span className="hero-folio-rule" aria-hidden="true" />
-            <em className="hero-latin-whisper">Ex silicio ad nubem</em>
+            <span className="hero-folio-ref">
+              Estudante de Ciência da Computação · UNIFEOB · Brasil
+            </span>
+            <span className="hero-open-badge">Aberto a estágio e vaga júnior</span>
           </div>
+          <p className="hero-latin-gloss">
+            <em lang="la">Ex silicio ad nubem</em> — do silício à nuvem
+          </p>
 
           <h1 className="hero-title">
             João
@@ -43,15 +64,19 @@ export function HeroPrologus() {
             <span className="hero-title-surname">Hélio</span>
           </h1>
 
+          <p className="hero-role">Backend, redes e segurança — do firmware à nuvem</p>
+
           <p className="hero-subtitle">
-            Estudante de Ciência da Computação dedicado à engenharia que atravessa a máquina inteira:
-            firmware determinístico em C++, dissecação estática de binários, redes corporativas Cisco
-            e custódia criptográfica de incidentes em Python e nuvem.
+            Quatro projetos públicos para explorar abaixo: firmware C++ em ESP32, rede corporativa
+            Cisco, engenharia reversa estática de binários e um SOC em Python com MySQL e MongoDB.
           </p>
 
           <div className="hero-actions">
-            <a className="btn-codex btn-codex--primary" href="#tabula-3d">
-              Operar Tabula Romana 3D
+            <a className="btn-codex btn-codex--primary" href="#pars-i">
+              Ver projetos
+            </a>
+            <a className="btn-codex btn-codex--ghost" href="#colophon">
+              Falar comigo
             </a>
             <a
               className="btn-codex btn-codex--ghost"
@@ -59,17 +84,33 @@ export function HeroPrologus() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              github.com/joaoheliodev
+              GitHub
+            </a>
+            <a
+              className="btn-codex btn-codex--ghost"
+              href="https://www.linkedin.com/in/joao-helio-dos-reis-souza-982091238"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              LinkedIn
             </a>
           </div>
 
-          <div className="hero-seal-ledger" aria-label="Assinatura SHA-256 do Codex">
+          <p className="hero-secondary-link">
+            <a className="editorial-link" href="#tabula-3d">
+              Operar Tabula Romana 3D
+            </a>
+          </p>
+
+          <div className="hero-seal-ledger" role="region" aria-label="Assinatura SHA-256 do Codex">
             <div className="hero-seal-meta">
               <button type="button" className="editorial-link" onClick={runVerify}>
                 Conferir integridade SHA-256
               </button>
 
               <span
+                role="status"
+                aria-live="polite"
                 className={`marginalia-stamp ${
                   verifyStep === 'verified'
                     ? 'marginalia-stamp--ok'

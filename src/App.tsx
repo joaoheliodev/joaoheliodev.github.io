@@ -1,3 +1,4 @@
+import { MotionConfig } from 'motion/react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CommandPalette } from './components/CommandPalette';
 
@@ -33,7 +34,20 @@ export function App() {
   const [selectedTesseraId, setSelectedTesseraId] = useState<string | null>(null);
   const [hoveredTesseraId, setHoveredTesseraId] = useState<string | null>(null);
   const [pressCount, setPressCount] = useState(0);
-  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('codex_sound') !== 'off';
+    } catch {
+      return true;
+    }
+  });
+  const [tabulaHotkeysEnabled, setTabulaHotkeysEnabled] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('codex_tabula_hotkeys') !== 'off';
+    } catch {
+      return true;
+    }
+  });
   const [webglAvailable, setWebglAvailable] = useState(true);
   const pressPulseRef = useRef<Record<string, number>>({});
 
@@ -48,7 +62,25 @@ export function App() {
     } catch {
       // ignore storage failure in private browsing
     }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    meta?.setAttribute('content', theme === 'light' ? '#F6F0E2' : '#111727');
   }, [theme]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('codex_sound', soundEnabled ? 'on' : 'off');
+    } catch {
+      // ignore storage failure
+    }
+  }, [soundEnabled]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('codex_tabula_hotkeys', tabulaHotkeysEnabled ? 'on' : 'off');
+    } catch {
+      // ignore storage failure
+    }
+  }, [tabulaHotkeysEnabled]);
 
   const handleSelectTessera = useCallback(
     (id: string) => {
@@ -69,6 +101,8 @@ export function App() {
         target &&
         (target.tagName === 'INPUT' ||
           target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.getAttribute('role') === 'textbox' ||
           target.isContentEditable);
 
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -82,16 +116,28 @@ export function App() {
         return;
       }
 
-      if (paletteOpen || isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (paletteOpen || isTyping || e.ctrlKey || e.metaKey) return;
+      // WCAG 2.1.4: single-key shortcuts only when enabled AND focus is inside the
+      // Tabula section, or when the user holds Alt.
+      if (!tabulaHotkeysEnabled) return;
+      const active = document.activeElement;
+      const inTabula = !!(target?.closest('#tabula-3d') ?? active?.closest('#tabula-3d'));
+      if (!inTabula && !e.altKey) return;
 
-      const matched = TESSERAE.find((t) => t.keyHint === e.key);
+      let key = e.key;
+      if (e.altKey) {
+        if (/^Digit[0-9]$/.test(e.code)) key = e.code.slice(5);
+        else if (e.code === 'Minus') key = '-';
+        else if (e.code === 'Equal') key = '=';
+      }
+      const matched = TESSERAE.find((t) => t.keyHint === key);
       if (matched) {
         handleSelectTessera(matched.id);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [paletteOpen, handleSelectTessera]);
+  }, [paletteOpen, tabulaHotkeysEnabled, handleSelectTessera]);
 
   const activeSkill = useMemo(() => {
     const id = hoveredTesseraId ?? selectedTesseraId;
@@ -101,6 +147,7 @@ export function App() {
   const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="codex-shell">
       <Suspense fallback={<div className="webgl-fallback" aria-hidden="true" />}>
         <CodexSanctuary3D
@@ -116,6 +163,10 @@ export function App() {
       </Suspense>
 
       <ScrollRibbon />
+      <div inert={paletteOpen}>
+      <a className="skip-link" href="#conteudo-principal">
+        Pular para o conteúdo principal
+      </a>
       <FolioMarginRail />
       <TopBar
         theme={theme}
@@ -123,7 +174,7 @@ export function App() {
         onOpenPalette={() => setPaletteOpen(true)}
       />
 
-      <main className="codex-main canvas-overlay-mode">
+      <main id="conteudo-principal" className="codex-main canvas-overlay-mode">
         <HeroPrologus />
 
         <SectionTabula3D
@@ -131,6 +182,8 @@ export function App() {
           pressCount={pressCount}
           soundEnabled={soundEnabled}
           webglAvailable={webglAvailable}
+          tabulaHotkeysEnabled={tabulaHotkeysEnabled}
+          onToggleHotkeys={() => setTabulaHotkeysEnabled((v) => !v)}
           onToggleSound={() => setSoundEnabled((s) => !s)}
           onPressTessera={handleSelectTessera}
         />
@@ -165,6 +218,7 @@ export function App() {
 
         <SectionIndexColophon />
       </main>
+      </div>
 
       <CommandPalette
         open={paletteOpen}
@@ -173,6 +227,7 @@ export function App() {
         onToggleTheme={toggleTheme}
       />
     </div>
+    </MotionConfig>
   );
 }
 
