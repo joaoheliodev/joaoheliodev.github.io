@@ -63,6 +63,9 @@
 /* Asymmetric Open Ledger Entries (Replaces 2x2 SaaS rounded card grid!) */
 .codex-index-ledger {
   border-top: 1.5px solid var(--border-strong);
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
 
 .codex-index-entry {
@@ -95,7 +98,7 @@
 
 .codex-entry-layer {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   color: var(--ink-subtle);
 }
 
@@ -141,7 +144,7 @@
 
 .codex-stack-tags li {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   color: var(--trace);
   padding: 0.16rem 0.45rem;
   border: 1px solid var(--border);

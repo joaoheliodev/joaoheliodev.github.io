@@ -28,7 +28,7 @@
 }
 
 .i2c-screen-caption {
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   color: var(--ink-subtle);
   margin-bottom: 0.22rem;
 }
@@ -46,7 +46,7 @@
 }
 
 .i2c-char-line--sub {
-  font-size: 0.73rem;
+  font-size: 0.75rem;
   color: var(--ink-muted);
 }
 
@@ -70,7 +70,7 @@
 }
 
 .register-label {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--ink-muted);
 }
 
@@ -100,7 +100,7 @@
 
 .bays-row {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.38rem;
 }
 
@@ -131,14 +131,14 @@
 }
 
 .bay-id {
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--ink);
 }
 
 .bay-status {
   font-family: var(--font-sans);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   color: var(--ink-muted);
 }
 
@@ -171,7 +171,7 @@
 
 .gate-sensor-tag {
   font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   color: var(--ink-muted);
   padding: 0.24rem 0.55rem;
   border-radius: var(--radius-xs);

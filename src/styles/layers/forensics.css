@@ -37,7 +37,7 @@
 
 .binary-seg-title {
   font-family: var(--font-mono);
-  font-size: 0.63rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--ink);
   overflow: hidden;
@@ -46,7 +46,7 @@
 }
 
 .binary-seg-meta {
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   color: var(--ink-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -68,7 +68,7 @@
   background: var(--surface-vellum);
   color: var(--ink-muted);
   font-family: var(--font-sans);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 500;
   cursor: pointer;
   display: flex;
@@ -91,7 +91,7 @@
 .chain-step-num {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   color: var(--gold-bright);
 }
 
@@ -110,7 +110,7 @@
 
 .forensic-source-ref {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   color: var(--ink-subtle);
   margin-bottom: 0.2rem;
   overflow-wrap: anywhere;
@@ -141,7 +141,7 @@
   background: var(--surface-folio);
   border: 1px solid var(--border);
   border-radius: var(--radius-xs);
-  font-size: 0.69rem;
+  font-size: 0.8rem;
   color: var(--trace);
   white-space: pre-wrap;
   word-break: break-word;

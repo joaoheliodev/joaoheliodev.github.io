@@ -75,7 +75,7 @@
 }
 
 .spread-objectid {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   color: var(--ink-muted);
 }
 
@@ -85,7 +85,7 @@
   background: var(--surface-inset);
   border: 1px solid var(--border);
   border-radius: var(--radius-xs);
-  font-size: 0.69rem;
+  font-size: 0.8rem;
   line-height: 1.48;
   color: var(--ink);
   white-space: pre-wrap;
@@ -111,7 +111,7 @@
 
 .anchor-meta-row code,
 .anchor-hash {
-  font-size: 0.71rem;
+  font-size: 0.75rem;
   color: var(--ink);
   overflow-wrap: anywhere;
 }
@@ -139,7 +139,7 @@
 .verdict-hashes {
   margin-top: 0.32rem;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--ink-muted);
 }
 

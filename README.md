@@ -16,7 +16,7 @@ Concebido como um tratado técnico iluminado (*Codex Custodis*) em vez de um tem
 
 ---
 
-## Santuário Romano 3D em PBR e Fluidez (`60/120 fps`)
+## Santuário Romano 3D em PBR e Fluidez (meta: 60 fps em GPU integrada)
 
 Implementado em `src/components/CodexSanctuary3D.tsx` e `src/utils/sanctuaryTextures.ts`:
 
@@ -35,14 +35,14 @@ Implementado em `src/components/CodexSanctuary3D.tsx` e `src/utils/sanctuaryText
 
 ## Quatro Dossiês Interativos e `Index Codicum`
 
-Todos os instrumentos refletem fielmente os artefatos verificados nos repositórios públicos de `@joaoheliodev`:
+Os instrumentos são baseados nos artefatos dos repositórios públicos de `@joaoheliodev`; os números abaixo seguem o que está nos repositórios (as simulações da página são ilustrativas, sem medição de desempenho publicada):
 
 1. **Pars I — [`projeto-pi-estacionamento-inteligente`](https://github.com/joaoheliodev/projeto-pi-estacionamento-inteligente) (Camada L1):**
-   - Planta interativa de **12 vagas**, espelho em tempo real do visor **LCD 16×2 I2C (`0x27`, `GPIO 21/22`)** com contador de escritas poupadas pela atualização diferencial, isolamento anti-crosstalk de `1,2 s` entre os dois sensores **HC-SR04** (`GPIO 4/2` e `GPIO 26/25`) e console MQTT sobre TLS (`HiveMQ Cloud`).
+   - Planta interativa de **6 vagas** (`TOTAL_VAGAS = 6`), espelho em tempo real do visor **LCD 16×2 I2C (`0x27`, `GPIO 21/22`)** com contador de escritas poupadas pela atualização diferencial, cooldown anti-repique de `2 s` por sensor (`COOLDOWN_MS = 2000`) e pausa física anti-crosstalk de `5 ms` entre os dois sensores **HC-SR04** (`GPIO 4/2` e `GPIO 26/25`), e console MQTT no tópico `joao/estacionamento/vagas` (payload inteiro em texto) via `WiFiClientSecure` na porta `8883` (`HiveMQ Cloud`). O firmware usa hoje `setInsecure()`; `setCACert(ISRG_ROOT_X1)` é o próximo passo de hardening.
 2. **Pars II — [`malicious-blend-analysis`](https://github.com/joaoheliodev/malicious-blend-analysis) (Camada L2):**
-   - Mapa estrutural do binário `.blend` (`5.2.1`) sincronizado ao inspetor de 6 elos no **SDNA** (`Load UI` -> `SPACE_SEQ` -> `OB_RENDER` -> `fs_strip` -> `FRS_freestyle.cpp` sem `TXT_ISSCRIPT` -> loader `ChaCha20 + LZMA2`), referências ao **PR #165375**, ferramentas em `tools/` e envelope lacrado rasgável (`TearableWaxSeal`) guardando os IOCs desarmados.
+   - Mapa estrutural do binário `.blend` (`5.2.1`) sincronizado ao inspetor de 6 elos no **SDNA** (abertura com Load UI -> `SPACE_SEQ` -> `OB_RENDER` -> `fs_strip` -> `FRS_freestyle.cpp` sem `TXT_ISSCRIPT` -> loader `ChaCha20 + LZMA2`), referências ao **PR #165375**, ferramentas em `tools/` (`validate_chain.py` revalida a cadeia criptográfica do loader, não o grafo SDNA), símbolos atribuídos ao código-fonte do Blender 5.2.1 (ramos 5.0 e 5.1 sem backport) e envelope lacrado rasgável (`TearableWaxSeal`) guardando os IOCs desarmados.
 3. **Pars III — [`infra_campus_feob`](https://github.com/joaoheliodev/infra_campus_feob) (Camada L3):**
-   - Prancha topológica clicável em SVG com animação de fluxo nos troncos ativos, simulação de queda e *preempt* **HSRP** entre os dois **Catalyst 3650-24PS** (`Gi1/0/13`), perímetro **Cisco ASA 5506-X**, **12 switches Catalyst 2960** + **54 APs** (~389 estações em 6 prédios) e inspetor interativo de recortes **VLSM** (`192.168.[VLAN_ID].0`) e **20 ACLs estendidas**.
+   - Prancha topológica clicável em SVG com animação de fluxo nos troncos ativos, simulação de queda e *preempt* **HSRP** entre os dois **Catalyst 3650-24PS** (`Gi1/0/13`), perímetro **Cisco ASA 5506-X**, **12 switches Catalyst 2960** + **54 APs** (~389 estações em 6 prédios) e inspetor interativo de recortes **VLSM** (`192.168.[VLAN_ID].0`) , **20 ACLs estendidas** (VLAN 230 sem ACL, por desenho) e relay DHCP `ip helper-address` nas 20 SVIs que o usam. ASA `outside` em `200.0.0.1/30`; VLAN 70 em `/24` e VLANs 80 e 100 em `/28`; PortFast aparece apenas como hardening sugerido.
 4. **Pars IV — [`Iosephus`](https://github.com/joaoheliodev/Iosephus) (Camada L7):**
    - Livro-razão aberto unindo **MongoDB 8.0** (`Factum Crudum`) e **MySQL 8.4** (`Decisio Signata`) por `ObjectId` + `SHA-256`, verificação criptográfica ao vivo, simulação de adulteração e **simulador interativo do protocolo de escrita em 3 fases + reconciliador idempotente de 5 minutos** (`UNIQUE(alerta_origem_id)`).
 5. **Index Codicum e Terminal (`Ctrl+K`):**

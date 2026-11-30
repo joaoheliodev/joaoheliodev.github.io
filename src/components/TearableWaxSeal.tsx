@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
 interface TearableWaxSealProps {
@@ -24,29 +24,59 @@ export function TearableWaxSeal({
   children,
 }: TearableWaxSealProps) {
   const [torn, setTorn] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
   const prefersReduced = useReducedMotion();
+  const panelId = useId();
+  const tearBtnRef = useRef<HTMLButtonElement>(null);
+  const resealBtnRef = useRef<HTMLButtonElement>(null);
+  const hasInteracted = useRef(false);
+
+  // Transfere o foco entre os botões ao alternar o estado (o lado oculto fica inert).
+  useEffect(() => {
+    if (!hasInteracted.current) return;
+    if (torn) {
+      resealBtnRef.current?.focus();
+    } else {
+      tearBtnRef.current?.focus();
+    }
+  }, [torn]);
+
+  const toggle = (next: boolean) => {
+    hasInteracted.current = true;
+    setTorn(next);
+    setAnnouncement(
+      next ? 'Lacre rompido: pergaminho aberto.' : 'Lacre restaurado: pergaminho fechado.'
+    );
+  };
 
   const durationZero = { duration: 0.01 };
 
   return (
     <div className={`wax-seal-chamber ${torn ? 'is-torn' : 'is-sealed'}`}>
+      <span className="sr-only" role="status" aria-live="polite">
+        {announcement}
+      </span>
       {/* Underlying content revealed as flaps rip apart */}
       <motion.div
         className="wax-seal-content"
         initial={false}
+        id={panelId}
+        inert={!torn}
         animate={{
           opacity: torn ? 1 : 0.08,
           scale: torn ? 1 : 0.985,
         }}
         transition={prefersReduced ? durationZero : { duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-        aria-hidden={!torn}
       >
         <div className="wax-seal-revealed-bar">
-          <span className="wax-seal-status-tag">Sigillum Fractum — Evidências Desarmadas à Vista</span>
+          <span className="wax-seal-status-tag">
+            <span lang="la">Sigillum Fractum</span> — Evidências Desarmadas à Vista
+          </span>
           <button
+            ref={resealBtnRef}
             type="button"
             className="editorial-link"
-            onClick={() => setTorn(false)}
+            onClick={() => toggle(false)}
           >
             {resealLabel}
           </button>
@@ -58,15 +88,13 @@ export function TearableWaxSeal({
       <div
         className="wax-seal-overlay"
         style={{ pointerEvents: torn ? 'none' : 'auto' }}
-        aria-hidden={torn}
+        inert={torn}
       >
         <motion.div
           className="wax-flap wax-flap--left"
           initial={false}
           animate={
-            torn
-              ? { x: '-62%', rotateZ: -4.5, opacity: 0 }
-              : { x: '0%', rotateZ: 0, opacity: 1 }
+            torn ? { x: '-62%', rotateZ: -4.5, opacity: 0 } : { x: '0%', rotateZ: 0, opacity: 1 }
           }
           transition={prefersReduced ? durationZero : TEAR_SPRING}
         >
@@ -74,6 +102,8 @@ export function TearableWaxSeal({
             viewBox="0 0 400 220"
             preserveAspectRatio="none"
             className="wax-flap-svg"
+            aria-hidden="true"
+            focusable="false"
           >
             <path
               d="M0,0 L386,0 L372,28 L394,54 L368,86 L396,118 L374,152 L392,188 L378,220 L0,220 Z"
@@ -96,9 +126,7 @@ export function TearableWaxSeal({
           className="wax-flap wax-flap--right"
           initial={false}
           animate={
-            torn
-              ? { x: '62%', rotateZ: 4.5, opacity: 0 }
-              : { x: '0%', rotateZ: 0, opacity: 1 }
+            torn ? { x: '62%', rotateZ: 4.5, opacity: 0 } : { x: '0%', rotateZ: 0, opacity: 1 }
           }
           transition={prefersReduced ? durationZero : TEAR_SPRING}
         >
@@ -106,6 +134,8 @@ export function TearableWaxSeal({
             viewBox="0 0 400 220"
             preserveAspectRatio="none"
             className="wax-flap-svg"
+            aria-hidden="true"
+            focusable="false"
           >
             <path
               d="M22,0 L400,0 L400,220 L14,220 L28,188 L6,152 L32,118 L4,86 L30,54 L10,28 Z"
@@ -163,10 +193,12 @@ export function TearableWaxSeal({
             <div className="wax-seal-title">{sealTitle}</div>
             <p className="wax-seal-subtitle">{sealSubtitle}</p>
             <button
+              ref={tearBtnRef}
               type="button"
               className="btn-wax"
-              onClick={() => setTorn(true)}
-              tabIndex={torn ? -1 : 0}
+              aria-expanded={torn}
+              aria-controls={panelId}
+              onClick={() => toggle(true)}
             >
               {buttonLabel}
             </button>
@@ -187,7 +219,15 @@ function WaxStampGraphic() {
         strokeWidth="2"
       />
       <circle cx="44" cy="44" r="27" stroke="#F3EBD8" strokeOpacity="0.48" strokeWidth="1.2" />
-      <circle cx="44" cy="44" r="23" stroke="#E4C766" strokeOpacity="0.55" strokeWidth="0.9" strokeDasharray="3 2" />
+      <circle
+        cx="44"
+        cy="44"
+        r="23"
+        stroke="#E4C766"
+        strokeOpacity="0.55"
+        strokeWidth="0.9"
+        strokeDasharray="3 2"
+      />
       <text
         x="44"
         y="47"

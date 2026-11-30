@@ -1,16 +1,45 @@
 import { useMemo, useState } from 'react';
 import { CANONICAL_IOSEPHUS_EVENT, type IosephusEvent } from '../data/codexData';
 import { sha256Hex } from '../utils/sha256';
+import { DossierTabs, type DossierTabItem } from './DossierTabs';
 import { FolioReveal } from './FolioReveal';
 
 type PipelineMode = 'synced' | 'partial_fault' | 'reconciled';
+
+type CustodyTab = 'polyglot' | 'rbac' | 'devops';
+const CUSTODY_TABS: readonly DossierTabItem<CustodyTab>[] = [
+  {
+    id: 'polyglot',
+    label: (
+      <>
+        <span className="tab-sec">§ 1</span> Ingestão e Correlação
+      </>
+    ),
+  },
+  {
+    id: 'rbac',
+    label: (
+      <>
+        <span className="tab-sec">§ 2</span> Argon2, RBAC e SLA
+      </>
+    ),
+  },
+  {
+    id: 'devops',
+    label: (
+      <>
+        <span className="tab-sec">§ 3</span> Testes, Docker e AWS CDK
+      </>
+    ),
+  },
+];
 
 export function SectionCustody() {
   const anchoredHash = useMemo(() => sha256Hex(JSON.stringify(CANONICAL_IOSEPHUS_EVENT)), []);
   const [currentEvent, setCurrentEvent] = useState<IosephusEvent>({ ...CANONICAL_IOSEPHUS_EVENT });
   const [checkedHash, setCheckedHash] = useState<string | null>(null);
   const [pipelineMode, setPipelineMode] = useState<PipelineMode>('synced');
-  const [activeTab, setActiveTab] = useState<'polyglot' | 'rbac' | 'devops'>('polyglot');
+  const [activeTab, setActiveTab] = useState<CustodyTab>('polyglot');
 
   const verifyCustody = () => {
     setCheckedHash(sha256Hex(JSON.stringify(currentEvent)));
@@ -60,7 +89,9 @@ export function SectionCustody() {
           <div className="chapter-marker">
             <span className="chapter-numeral">IV</span>
             <div>
-              <p className="latin-incipit">Verba volant, hash manet — Operações de Segurança e Nuvem</p>
+              <p className="latin-incipit">
+                <span lang="la">Verba volant, hash manet</span> — Operações de Segurança e Nuvem
+              </p>
               <h2 className="chapter-heading">Iosephus — Custos Datorum</h2>
             </div>
           </div>
@@ -72,10 +103,16 @@ export function SectionCustody() {
         </div>
 
         {/* Open double-page Codex ledger spread */}
-        <div className="double-page-spread" aria-label="Livro-razão poliglota do Iosephus">
+        <div
+          className="double-page-spread"
+          role="region"
+          aria-label="Livro-razão poliglota do Iosephus"
+        >
           <div className="spread-page spread-page--left">
             <div className="spread-page-head">
-              <span className="spread-latin">Fólio Verso — Factum Crudum (MongoDB 8.0)</span>
+              <span className="spread-latin">
+                Fólio Verso — <span lang="la">Factum Crudum</span> (MongoDB 8.0)
+              </span>
               <code className="spread-objectid">ObjectId("6920f1a8c4e29b0014a91e07")</code>
             </div>
             <pre className="json-view">{JSON.stringify(currentEvent, null, 2)}</pre>
@@ -85,7 +122,9 @@ export function SectionCustody() {
 
           <div className="spread-page spread-page--right">
             <div className="spread-page-head">
-              <span className="spread-latin">Fólio Recto — Decisio Signata (MySQL 8.4)</span>
+              <span className="spread-latin">
+                Fólio Recto — <span lang="la">Decisio Signata</span> (MySQL 8.4)
+              </span>
               <span className="marginalia-stamp marginalia-stamp--critica">
                 SLA Crítica: 15 min / 240 min
               </span>
@@ -132,11 +171,7 @@ export function SectionCustody() {
 
             <div
               className={`custody-verdict ${
-                isIntact
-                  ? 'custody-verdict--ok'
-                  : isTampered
-                    ? 'custody-verdict--tamper'
-                    : ''
+                isIntact ? 'custody-verdict--ok' : isTampered ? 'custody-verdict--tamper' : ''
               }`}
               role="status"
               aria-live="polite"
@@ -183,7 +218,11 @@ export function SectionCustody() {
 
         {/* Interactive 3-Phase Consistency Ledger + Deep Technical Tabs */}
         <div className="custody-deep-section">
-          <div className="reconciler-ledger" aria-label="Protocolo de escrita poliglota em 3 fases">
+          <div
+            className="reconciler-ledger"
+            role="region"
+            aria-label="Protocolo de escrita poliglota em 3 fases"
+          >
             <div className="reconciler-head">
               <span className="workbench-name">
                 Protocolo de Consistência em Três Fases e Reconciliação Idempotente
@@ -232,11 +271,7 @@ export function SectionCustody() {
                     : 'Marca alerta como PROMOVIDO e aplica preservado: true para bloquear expiração TTL.'}
                 </span>
               </div>
-              <div
-                className={`pipeline-step ${
-                  pipelineMode === 'reconciled' ? 'is-healed' : ''
-                }`}
-              >
+              <div className={`pipeline-step ${pipelineMode === 'reconciled' ? 'is-healed' : ''}`}>
                 <span className="pipeline-num">Fase III — Curadoria</span>
                 <strong>Reconciliador a cada 5 min</strong>
                 <span>
@@ -248,90 +283,71 @@ export function SectionCustody() {
             </div>
           </div>
 
-          <div className="dossier-tabs" role="tablist" aria-label="Seções técnicas do Iosephus">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'polyglot'}
-              className={`dossier-tab-btn ${activeTab === 'polyglot' ? 'is-active' : ''}`}
-              onClick={() => setActiveTab('polyglot')}
-            >
-              <span className="tab-sec">§ 1</span> Ingestão e Correlação
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'rbac'}
-              className={`dossier-tab-btn ${activeTab === 'rbac' ? 'is-active' : ''}`}
-              onClick={() => setActiveTab('rbac')}
-            >
-              <span className="tab-sec">§ 2</span> Argon2, RBAC e SLA
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'devops'}
-              className={`dossier-tab-btn ${activeTab === 'devops' ? 'is-active' : ''}`}
-              onClick={() => setActiveTab('devops')}
-            >
-              <span className="tab-sec">§ 3</span> Testes, Docker e AWS CDK
-            </button>
-          </div>
+          <DossierTabs
+            idBase="custody-tabs"
+            ariaLabel="Seções técnicas do Iosephus"
+            tabs={CUSTODY_TABS}
+            activeId={activeTab}
+            onChange={setActiveTab}
+            panelClassName="tab-panel"
+          >
+            {activeTab === 'polyglot' && (
+              <>
+                <p>
+                  Agentes Winlogbeat, Syslog ou simuladores entregam telemetria em{' '}
+                  <code>POST /api/eventos</code> autenticados por <code>X-API-Key</code>. O motor de
+                  correlação roda periodicamente (a cada 30 s, em thread de fundo), cruza
+                  indicadores e executa o protocolo em três fases para jamais deixar evidência órfã
+                  nem duplicar chamados.
+                </p>
+              </>
+            )}
 
-          {activeTab === 'polyglot' && (
-            <div className="tab-panel">
-              <p>
-                Agentes Winlogbeat, Syslog ou simuladores entregam telemetria em{' '}
-                <code>POST /api/eventos</code> autenticados por <code>X-API-Key</code>. O motor de
-                correlação avalia janelas a cada 30 segundos, cruza indicadores e executa o
-                protocolo em três fases para jamais deixar evidência órfã nem duplicar chamados.
-              </p>
-            </div>
-          )}
+            {activeTab === 'rbac' && (
+              <>
+                <ul className="folio-list">
+                  <li>
+                    <strong>Credenciais Argon2 e 5 papéis RBAC:</strong> <code>ADMIN</code>,{' '}
+                    <code>ANALISTA_N1</code>, <code>ANALISTA_N2</code>, <code>GESTOR_CLIENTE</code>{' '}
+                    e <code>SERVICO</code> governando cinco permissões granulares auditadas.
+                  </li>
+                  <li>
+                    <strong>Tabela de SLA por severidade:</strong> <code>CRITICA (15m / 240m)</code>
+                    , <code>ALTA (60m / 720m)</code>, <code>MEDIA (240m / 2880m)</code> e{' '}
+                    <code>BAIXA (1440m / 10080m)</code>.
+                  </li>
+                  <li>
+                    <strong>Caso Prefeitura de Vale Verde:</strong> correlação MITRE{' '}
+                    <code>T1110.001</code> (sequência de falhas RDP <code>4625</code> seguida de
+                    logon <code>4624</code>) sobre <code>SRV-ARQUIVOS</code> vulnerável à{' '}
+                    <code>CVE-2019-0708</code> (CVSS 9.8).
+                  </li>
+                </ul>
+              </>
+            )}
 
-          {activeTab === 'rbac' && (
-            <div className="tab-panel">
-              <ul className="folio-list">
-                <li>
-                  <strong>Credenciais Argon2 e 5 papéis RBAC:</strong> <code>ADMIN</code>,{' '}
-                  <code>ANALISTA_N1</code>, <code>ANALISTA_N2</code>, <code>GESTOR_CLIENTE</code> e{' '}
-                  <code>SERVICO</code> governando cinco permissões granulares auditadas.
-                </li>
-                <li>
-                  <strong>Tabela de SLA por severidade:</strong> <code>CRITICA (15m / 240m)</code>,{' '}
-                  <code>ALTA (60m / 720m)</code>, <code>MEDIA (240m / 2880m)</code> e{' '}
-                  <code>BAIXA (1440m / 10080m)</code>.
-                </li>
-                <li>
-                  <strong>Caso Prefeitura de Vale Verde:</strong> correlação MITRE{' '}
-                  <code>T1110.001</code> (sequência de falhas RDP <code>4625</code> seguida de logon{' '}
-                  <code>4624</code>) sobre <code>SRV-ARQUIVOS</code> vulnerável à{' '}
-                  <code>CVE-2019-0708</code> (CVSS 9.8).
-                </li>
-              </ul>
-            </div>
-          )}
-
-          {activeTab === 'devops' && (
-            <div className="tab-panel">
-              <ul className="folio-list">
-                <li>
-                  <strong>Ambiente completo em containers:</strong> <code>docker-compose.yml</code>{' '}
-                  orquestra bancos, carga de seeds e utilitário administrativo{' '}
-                  <code>python -m app.cli</code>.
-                </li>
-                <li>
-                  <strong>Integração contínua:</strong> baterias <code>test_dominio.py</code>,{' '}
-                  <code>test_fluxo.py</code> e <code>test_seguranca.py</code> validadas a cada push
-                  no <strong>GitHub Actions</strong>.
-                </li>
-                <li>
-                  <strong>Infraestrutura como Código:</strong> topologia de nuvem declarada em{' '}
-                  <strong>AWS CDK v2</strong> dentro de <code>infra/iosephus_infra/stack.py</code>.
-                </li>
-              </ul>
-            </div>
-          )}
+            {activeTab === 'devops' && (
+              <>
+                <ul className="folio-list">
+                  <li>
+                    <strong>Ambiente completo em containers:</strong>{' '}
+                    <code>docker-compose.yml</code> orquestra bancos, carga de seeds e utilitário
+                    administrativo <code>python -m app.cli</code>.
+                  </li>
+                  <li>
+                    <strong>Integração contínua:</strong> baterias <code>test_dominio.py</code>,{' '}
+                    <code>test_fluxo.py</code> e <code>test_seguranca.py</code> validadas a cada
+                    push no <strong>GitHub Actions</strong>.
+                  </li>
+                  <li>
+                    <strong>Infraestrutura como Código:</strong> topologia de nuvem declarada em{' '}
+                    <strong>AWS CDK v2</strong> dentro de <code>infra/iosephus_infra/stack.py</code>
+                    .
+                  </li>
+                </ul>
+              </>
+            )}
+          </DossierTabs>
 
           <div className="editorial-actions">
             <a

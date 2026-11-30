@@ -32,7 +32,7 @@ export const TESSERAE: TesseraSkill[] = [
     layer: 'L1',
     latin: 'Signum physicum',
     title: 'ESP32 DevKit V1 e Sensores HC-SR04',
-    desc: 'Amostragem ultrassônica dupla com isolamento de eco cruzado, janela física de 1,2 s e visor LCD 16×2 I2C diferencial.',
+    desc: 'Amostragem ultrassônica dupla com isolamento de eco cruzado, cooldown de 2 s por sensor, pausa anti-crosstalk de 5 ms e visor LCD 16×2 I2C diferencial.',
     targetHref: '#pars-i',
     freqHz: 329.63, // E4
   },
@@ -43,8 +43,8 @@ export const TESSERAE: TesseraSkill[] = [
     code: 'MQTT',
     layer: 'L1',
     latin: 'Nuntius tutus',
-    title: 'Telemetria MQTT sobre TLS',
-    desc: 'Publicação cifrada via WiFiClientSecure rumo ao HiveMQ Cloud com reconexão assíncrona que não bloqueia os sensores.',
+    title: 'Telemetria MQTT na porta 8883',
+    desc: 'Publicação via WiFiClientSecure (porta 8883) rumo ao HiveMQ Cloud, tópico joao/estacionamento/vagas; hoje com setInsecure(), próximo passo: setCACert(ISRG_ROOT_X1).',
     targetHref: '#pars-i',
     freqHz: 349.23, // F4
   },
@@ -56,7 +56,7 @@ export const TESSERAE: TesseraSkill[] = [
     layer: 'L2',
     latin: 'Instrumentum',
     title: 'Python 3.12 para Forense e Backend',
-    desc: 'Ferramentas de dissecação binária (SDNA e Zstd seekable) e motores assíncronos de correlação de incidentes.',
+    desc: 'Ferramentas de dissecação binária (SDNA e Zstd seekable) e motores periódicos de correlação (30 s) em thread de fundo.',
     targetHref: '#pars-ii',
     freqHz: 392.0, // G4
   },

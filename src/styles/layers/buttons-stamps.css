@@ -140,7 +140,7 @@
   border-left: 2.5px solid var(--gold);
   border-radius: var(--radius-xs);
   font-family: var(--font-sans);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--ink-muted);
   background: var(--surface-inset);

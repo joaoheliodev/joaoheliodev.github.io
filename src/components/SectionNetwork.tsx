@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import { CAMPUS_VLAN_SLICES, CISCO_NODES, type CiscoNodeKey } from '../data/codexData';
+import { DossierTabs, type DossierTabItem } from './DossierTabs';
 import { FolioReveal } from './FolioReveal';
 
 interface IosLog {
@@ -8,10 +9,38 @@ interface IosLog {
   level: 'ok' | 'warn';
 }
 
+type NetTab = 'core' | 'scale' | 'acls';
+const NET_TABS: readonly DossierTabItem<NetTab>[] = [
+  {
+    id: 'core',
+    label: (
+      <>
+        <span className="tab-sec">§ 1</span> Núcleo Colapsado
+      </>
+    ),
+  },
+  {
+    id: 'scale',
+    label: (
+      <>
+        <span className="tab-sec">§ 2</span> 6 Edifícios
+      </>
+    ),
+  },
+  {
+    id: 'acls',
+    label: (
+      <>
+        <span className="tab-sec">§ 3</span> VLSM e 20 ACLs
+      </>
+    ),
+  },
+];
+
 export function SectionNetwork() {
   const [selectedNode, setSelectedNode] = useState<CiscoNodeKey>('sw1');
   const [failover, setFailover] = useState(false);
-  const [activeTab, setActiveTab] = useState<'core' | 'scale' | 'acls'>('core');
+  const [activeTab, setActiveTab] = useState<NetTab>('core');
   const [selectedSliceId, setSelectedSliceId] = useState<string>(CAMPUS_VLAN_SLICES[0].id);
   const [logs, setLogs] = useState<IosLog[]>([
     {
@@ -24,6 +53,21 @@ export function SectionNetwork() {
   const activeSpec = CISCO_NODES[selectedNode];
   const activeSlice =
     CAMPUS_VLAN_SLICES.find((s) => s.id === selectedSliceId) ?? CAMPUS_VLAN_SLICES[0];
+
+  const nodeProps = (key: CiscoNodeKey) => ({
+    className: `topo-node ${selectedNode === key ? 'is-selected' : ''}`,
+    role: 'button' as const,
+    tabIndex: 0,
+    'aria-pressed': selectedNode === key,
+    'aria-label': `${CISCO_NODES[key].title}. ${CISCO_NODES[key].role}`,
+    onClick: () => setSelectedNode(key),
+    onKeyDown: (e: KeyboardEvent<SVGGElement>) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        setSelectedNode(key);
+      }
+    },
+  });
 
   const toggleFailover = () => {
     const next = !failover;
@@ -44,10 +88,16 @@ export function SectionNetwork() {
   return (
     <section className="chapter-band chapter-band--l3" id="pars-iii">
       <FolioReveal className="container">
-        <div className="blueprint-plate" aria-label="Prancha topológica Collapsed Core UNIFEOB">
+        <div
+          className="blueprint-plate"
+          role="region"
+          aria-label="Prancha topológica Collapsed Core UNIFEOB"
+        >
           <div className="blueprint-header">
             <div>
-              <span className="blueprint-caption">Prancha Topológica — Campus Universitário UNIFEOB</span>
+              <span className="blueprint-caption">
+                Prancha Topológica — Campus Universitário UNIFEOB
+              </span>
               <span className="blueprint-scale">
                 6 edifícios integrados, 21 VLANs em VLSM, ~389 estações e 54 APs corporativos
               </span>
@@ -70,15 +120,30 @@ export function SectionNetwork() {
             </div>
           </div>
 
-          <div className="topo-svg-wrap">
+          <div
+            className="topo-svg-wrap"
+            tabIndex={0}
+            role="region"
+            aria-label="Topologia de rede rolável"
+          >
             <svg
               className="topo-svg"
               viewBox="0 0 640 256"
               fill="none"
-              aria-label="Topologia Collapsed Core Cisco clicável"
+              role="group"
+              aria-labelledby="topo-svg-title"
             >
+              <title id="topo-svg-title">
+                Topologia Collapsed Core Cisco: selecione um nó para inspecioná-lo
+              </title>
               {/* WAN & Core Trunks */}
-              <line className="topo-link topo-link--active topo-link--flow" x1="320" y1="38" x2="320" y2="62" />
+              <line
+                className="topo-link topo-link--active topo-link--flow"
+                x1="320"
+                y1="38"
+                x2="320"
+                y2="62"
+              />
               <line
                 className={`topo-link ${
                   failover ? 'topo-link--fault' : 'topo-link--active topo-link--flow'
@@ -148,10 +213,7 @@ export function SectionNetwork() {
                 y2="202"
               />
 
-              <g
-                className={`topo-node ${selectedNode === 'isp' ? 'is-selected' : ''}`}
-                onClick={() => setSelectedNode('isp')}
-              >
+              <g {...nodeProps('isp')}>
                 <rect
                   x="216"
                   y="10"
@@ -173,10 +235,7 @@ export function SectionNetwork() {
                 </text>
               </g>
 
-              <g
-                className={`topo-node ${selectedNode === 'asa' ? 'is-selected' : ''}`}
-                onClick={() => setSelectedNode('asa')}
-              >
+              <g {...nodeProps('asa')}>
                 <rect
                   x="162"
                   y="62"
@@ -200,10 +259,7 @@ export function SectionNetwork() {
                 </text>
               </g>
 
-              <g
-                className={`topo-node ${selectedNode === 'sw1' ? 'is-selected' : ''}`}
-                onClick={() => setSelectedNode('sw1')}
-              >
+              <g {...nodeProps('sw1')}>
                 <rect
                   x="68"
                   y="126"
@@ -237,10 +293,7 @@ export function SectionNetwork() {
                 </text>
               </g>
 
-              <g
-                className={`topo-node ${selectedNode === 'sw2' ? 'is-selected' : ''}`}
-                onClick={() => setSelectedNode('sw2')}
-              >
+              <g {...nodeProps('sw2')}>
                 <rect
                   x="378"
                   y="126"
@@ -274,10 +327,7 @@ export function SectionNetwork() {
                 </text>
               </g>
 
-              <g
-                className={`topo-node ${selectedNode === 'swsrv' ? 'is-selected' : ''}`}
-                onClick={() => setSelectedNode('swsrv')}
-              >
+              <g {...nodeProps('swsrv')}>
                 <rect
                   x="66"
                   y="202"
@@ -310,10 +360,7 @@ export function SectionNetwork() {
                 </text>
               </g>
 
-              <g
-                className={`topo-node ${selectedNode === 'access' ? 'is-selected' : ''}`}
-                onClick={() => setSelectedNode('access')}
-              >
+              <g {...nodeProps('access')}>
                 <rect
                   x="356"
                   y="202"
@@ -354,117 +401,112 @@ export function SectionNetwork() {
             <div className="chapter-marker">
               <span className="chapter-numeral">III</span>
               <div>
-                <p className="latin-incipit">Duplex via, nulla mora — Redes e Perímetro Cisco</p>
+                <p className="latin-incipit">
+                  <span lang="la">Duplex via, nulla mora</span> — Redes e Perímetro Cisco
+                </p>
                 <h2 className="chapter-heading">Infraestrutura de Campus UNIFEOB</h2>
               </div>
             </div>
 
-            <div className="dossier-tabs" role="tablist" aria-label="Seções da rede de campus">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'core'}
-                className={`dossier-tab-btn ${activeTab === 'core' ? 'is-active' : ''}`}
-                onClick={() => setActiveTab('core')}
-              >
-                <span className="tab-sec">§ 1</span> Núcleo Colapsado
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'scale'}
-                className={`dossier-tab-btn ${activeTab === 'scale' ? 'is-active' : ''}`}
-                onClick={() => setActiveTab('scale')}
-              >
-                <span className="tab-sec">§ 2</span> 6 Edifícios
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'acls'}
-                className={`dossier-tab-btn ${activeTab === 'acls' ? 'is-active' : ''}`}
-                onClick={() => setActiveTab('acls')}
-              >
-                <span className="tab-sec">§ 3</span> VLSM e 20 ACLs
-              </button>
-            </div>
+            <DossierTabs
+              idBase="net-tabs"
+              ariaLabel="Seções da rede de campus"
+              tabs={NET_TABS}
+              activeId={activeTab}
+              onChange={setActiveTab}
+              panelClassName="tab-panel"
+            >
+              {activeTab === 'core' && (
+                <>
+                  <p>
+                    Arquitetura em núcleo colapsado unificando distribuição e roteamento inter-VLAN
+                    em um par redundante <strong>Catalyst 3650-24PS</strong>, interligado por
+                    enlaces ponto a ponto independentes ao firewall{' '}
+                    <strong>Cisco ASA 5506-X</strong>.
+                  </p>
+                  <ul className="folio-list">
+                    <li>
+                      <strong>Continuidade com HSRP:</strong> <code>Switch1-3</code> opera ativo (
+                      <code>priority 110 preempt</code>) e <code>Switch2-3</code> em prontidão (
+                      <code>priority 100</code>), mantendo numeração de grupo idêntica ao ID de cada
+                      uma das 21 VLANs.
+                    </li>
+                    <li>
+                      <strong>Acesso em dual-homing:</strong> 12 switches Catalyst 2960-24TT sobem
+                      por caminhos físicos distintos (<code>Gi0/1</code> e <code>Gi0/2</code>)
+                      alinhados via PVST+.
+                    </li>
+                  </ul>
+                </>
+              )}
 
-            {activeTab === 'core' && (
-              <div className="tab-panel">
-                <p>
-                  Arquitetura em núcleo colapsado unificando distribuição e roteamento inter-VLAN em
-                  um par redundante <strong>Catalyst 3650-24PS</strong>, interligado por enlaces
-                  ponto a ponto independentes ao firewall <strong>Cisco ASA 5506-X</strong>.
-                </p>
-                <ul className="folio-list">
-                  <li>
-                    <strong>Continuidade com HSRP:</strong> <code>Switch1-3</code> opera ativo (
-                    <code>priority 110 preempt</code>) e <code>Switch2-3</code> em prontidão (
-                    <code>priority 100</code>), mantendo numeração de grupo idêntica ao ID de cada
-                    uma das 21 VLANs.
-                  </li>
-                  <li>
-                    <strong>Acesso em dual-homing:</strong> 12 switches Catalyst 2960-24TT sobem por
-                    caminhos físicos distintos (<code>Gi0/1</code> e <code>Gi0/2</code>) alinhados
-                    via PVST+.
-                  </li>
-                </ul>
-              </div>
-            )}
+              {activeTab === 'scale' && (
+                <>
+                  <div
+                    className="table-scroll"
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Escala da rede de campus"
+                  >
+                    <table className="data-table">
+                      <thead>
+                        <tr>
+                          <th>Segmento</th>
+                          <th>Equipamentos</th>
+                          <th>Capacidade</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Blocos prediais</td>
+                          <td>Edifício A (Admin) e B a F</td>
+                          <td>6 prédios universitários</td>
+                        </tr>
+                        <tr>
+                          <td>Perímetro e WAN</td>
+                          <td>Cisco 2911 ISR + ASA 5506-X</td>
+                          <td>
+                            Stateful + PAT (enlace 200.0.0.0/30; ASA outside em .1, ISP em .2)
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>Acesso e Sem Fio</td>
+                          <td>12× 2960 + 1× Srv + 54 APs</td>
+                          <td>~389 estações (VLANs 70/80/100)</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
 
-            {activeTab === 'scale' && (
-              <div className="tab-panel">
-                <div className="table-scroll">
-                  <table className="data-table">
-                    <thead>
-                      <tr>
-                        <th>Segmento</th>
-                        <th>Equipamentos</th>
-                        <th>Capacidade</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>Blocos prediais</td>
-                        <td>Edifício A (Admin) e B a F</td>
-                        <td>6 prédios universitários</td>
-                      </tr>
-                      <tr>
-                        <td>Perímetro e WAN</td>
-                        <td>Cisco 2911 ISR + ASA 5506-X</td>
-                        <td>Stateful + PAT (200.0.0.0/30)</td>
-                      </tr>
-                      <tr>
-                        <td>Acesso e Sem Fio</td>
-                        <td>12× 2960 + 1× Srv + 54 APs</td>
-                        <td>~389 estações (VLANs 70/80/100)</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-
-            {activeTab === 'acls' && (
-              <div className="tab-panel">
-                <p>
-                  Endereçamento dimensionado com <strong>VLSM</strong> sobre o esquema mnemônico{' '}
-                  <code>192.168.[VLAN_ID].0</code> (de máscaras <code>/24</code> para Wi-Fi até{' '}
-                  <code>/29</code> em salas administrativas) e <strong>20 ACLs estendidas</strong>{' '}
-                  aplicadas na entrada (<code>in</code>) das SVIs:
-                </p>
-                <ol className="folio-list">
-                  <li>Passagem prioritária para quadros DHCP Discover e Request rumo à VLAN 230.</li>
-                  <li>Tráfego local intra-VLAN e gerência do próprio gateway virtual SVI.</li>
-                  <li>Liberação restrita às matrizes interdepartamentais formalmente permitidas.</li>
-                </ol>
-                <p>
-                  Entregáveis no repositório: configurações <code>.cfg</code> por equipamento,{' '}
-                  <code>acls_intervlan.txt</code>, <code>dhcp_scopes_reference.txt</code> e arquivo{' '}
-                  <code>campus_network_v1.0.pkt</code>.
-                </p>
-              </div>
-            )}
+              {activeTab === 'acls' && (
+                <>
+                  <p>
+                    Endereçamento dimensionado com <strong>VLSM</strong> sobre o esquema mnemônico{' '}
+                    <code>192.168.[VLAN_ID].0</code> (VLAN 70 em <code>/24</code>; VLANs 80 e 100 em{' '}
+                    <code>/28</code>) e <strong>20 ACLs estendidas</strong> aplicadas na entrada (
+                    <code>in</code>) das SVIs. A <strong>VLAN 230 fica sem ACL, por desenho</strong>
+                    , e o relay <code>ip helper-address</code> parte das <strong>20 SVIs</strong>{' '}
+                    restantes:
+                  </p>
+                  <ol className="folio-list">
+                    <li>
+                      Passagem prioritária para quadros DHCP Discover e Request rumo à VLAN 230.
+                    </li>
+                    <li>Tráfego local intra-VLAN e gerência do próprio gateway virtual SVI.</li>
+                    <li>
+                      Liberação restrita às matrizes interdepartamentais formalmente permitidas.
+                    </li>
+                  </ol>
+                  <p>
+                    Entregáveis no repositório: configurações <code>.cfg</code> por equipamento,{' '}
+                    <code>acls_intervlan.txt</code>, <code>dhcp_scopes_reference.txt</code> e
+                    arquivo <code>campus_network_v1.0.pkt</code>.
+                  </p>
+                </>
+              )}
+            </DossierTabs>
 
             <div className="editorial-actions">
               <a
@@ -480,8 +522,10 @@ export function SectionNetwork() {
 
           <div className="workbench-folio">
             <div className="workbench-head">
-              <span className="workbench-name">Instrumentum III — Ativo Selecionado e Plano VLSM</span>
-              <span className="marginalia-stamp">Clique nos nós da prancha</span>
+              <span className="workbench-name">
+                <span lang="la">Instrumentum III</span> — Ativo Selecionado e Plano VLSM
+              </span>
+              <span className="marginalia-stamp">Selecione um nó da prancha</span>
             </div>
 
             <div className="node-inspector-box">
@@ -499,6 +543,7 @@ export function SectionNetwork() {
                     key={s.id}
                     type="button"
                     className={`vlsm-slice-btn ${s.id === activeSlice.id ? 'is-active' : ''}`}
+                    aria-pressed={s.id === activeSlice.id}
                     onClick={() => setSelectedSliceId(s.id)}
                   >
                     {s.label.split('—')[0].trim()}
@@ -514,7 +559,13 @@ export function SectionNetwork() {
               </div>
             </div>
 
-            <div className="log-console" aria-label="Console Cisco IOS">
+            <div
+              className="log-console"
+              role="log"
+              aria-live="polite"
+              aria-relevant="additions"
+              aria-label="Console Cisco IOS"
+            >
               {logs.map((entry) => (
                 <div key={entry.id} className={`log-line log-line--${entry.level}`}>
                   {entry.text}
