@@ -1,0 +1,45 @@
+export const MOTE_COUNT = 160;
+export const WISP_COUNT = 16;
+
+// Camera screen-space basis for position = [-7.2, 7.6, 7.6] looking at [0, 0.15, 0]
+export const ISO_RIGHT: [number, number, number] = [0.726, 0, 0.688];
+export const ISO_UP: [number, number, number] = [-0.398, 0.815, 0.42];
+export const ISO_FORWARD: [number, number, number] = [0.56, -0.579, -0.591];
+
+export function screenOffset(right: number, up: number, depth = 0): [number, number, number] {
+  return [
+    right * ISO_RIGHT[0] + up * ISO_UP[0] + depth * ISO_FORWARD[0],
+    right * ISO_RIGHT[1] + up * ISO_UP[1] + depth * ISO_FORWARD[1],
+    right * ISO_RIGHT[2] + up * ISO_UP[2] + depth * ISO_FORWARD[2],
+  ];
+}
+
+// Classical Roman Apse architectural constants
+export const APSE_CENTER: [number, number] = [0.8, -0.8];
+export const APSE_RADIUS = 7.6;
+export const COL_ANGLES_DEG = [-77, -55, -33, -11, 11, 33, 55, 77] as const;
+export const COL_COUNT = COL_ANGLES_DEG.length;
+export const ROSETTE_COUNT = COL_COUNT - 2; // 6 interior spandrel medallions
+export const ARCH_COUNT = COL_COUNT - 1; // 7 arches
+export const COL_Y_BASE = -7.7;
+export const COL_SHAFT_H = 5.2;
+export const COL_Y_CAP = COL_Y_BASE + COL_SHAFT_H;
+
+// Sanctuary Monolith hardware counts & static coordinates
+export const SPOKE_COUNT = 12;
+export const LAUREL_COUNT = 12;
+export const TRIGLYPH_COUNT = 12;
+export const FOOT_POSITIONS: [number, number, number][] = [
+  [-2.42, -0.37, -1.8],
+  [2.42, -0.37, -1.8],
+  [-2.42, -0.37, 1.8],
+  [2.42, -0.37, 1.8],
+];
+export const FINIAL_POSITIONS: [number, number, number][] = [
+  [-2.34, 0.185, -1.7],
+  [2.34, 0.185, -1.7],
+  [-2.34, 0.185, 1.7],
+  [2.34, 0.185, 1.7],
+];
+export const FRONT_TRIGLYPHS = [-1.8, -1.2, -0.6, 0, 0.6, 1.2, 1.8] as const;
+export const SIDE_TRIGLYPHS = [-1.2, -0.6, 0, 0.6, 1.2] as const;
