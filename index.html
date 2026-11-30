@@ -2,21 +2,108 @@
 <html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="utf-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests"
+  />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>João Hélio — Codex Custodis: Ex Silicio ad Nubem</title>
+  <script src="./theme-init.js"></script>
+
+  <title>João Hélio | Estágio e Júnior em Backend, Redes e Cibersegurança</title>
   <meta
     name="description"
-    content="Portfólio de engenharia de João Hélio (joaoheliodev): firmware determinístico em C++, engenharia reversa estática, redes corporativas Cisco e SOC-as-a-Service em Python e nuvem."
+    content="Estudante de Ciência da Computação (UNIFEOB) buscando estágio ou vaga júnior. Projetos em firmware ESP32, redes Cisco, engenharia reversa e backend Python."
   />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,100,500..800;1,9..144,100,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+  <meta name="author" content="João Hélio" />
+  <link rel="canonical" href="https://joaoheliodev.github.io/" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+
+  <meta name="theme-color" content="#111727" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#F6F0E2" media="(prefers-color-scheme: light)" />
+  <meta name="color-scheme" content="dark light" />
+
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="./favicon.ico" sizes="32x32" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./site.webmanifest" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="João Hélio — Codex Custodis" />
+  <meta property="og:url" content="https://joaoheliodev.github.io/" />
+  <meta property="og:title" content="João Hélio | Backend, Redes e Cibersegurança" />
+  <meta
+    property="og:description"
+    content="Do silício à nuvem: firmware ESP32, rede de campus Cisco, engenharia reversa estática e SOC em Python. Quatro projetos públicos, interativos."
   />
+  <meta property="og:image" content="https://joaoheliodev.github.io/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta
+    property="og:image:alt"
+    content="Cartão do portfólio de João Hélio: nome, cargo e quatro camadas técnicas L1, L2, L3 e L7"
+  />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="João Hélio | Backend, Redes e Cibersegurança" />
+  <meta
+    name="twitter:description"
+    content="Do silício à nuvem: firmware ESP32, redes Cisco, engenharia reversa estática e SOC em Python."
+  />
+  <meta name="twitter:image" content="https://joaoheliodev.github.io/og.png" />
+  <meta name="twitter:image:alt" content="Cartão do portfólio de João Hélio" />
+
+  <link rel="preload" as="font" type="font/woff2" href="./fonts/fraunces-latin.woff2" crossorigin />
+  <link rel="stylesheet" href="./fonts/fonts.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": "https://joaoheliodev.github.io/#joao-helio",
+    "name": "João Hélio dos Reis Souza",
+    "alternateName": "joaoheliodev",
+    "url": "https://joaoheliodev.github.io/",
+    "image": "https://joaoheliodev.github.io/og.png",
+    "jobTitle": "Estudante de Ciência da Computação (estágio e vaga júnior)",
+    "description": "Estudante de Ciência da Computação com projetos em firmware ESP32, redes Cisco, engenharia reversa estática e backend Python.",
+    "affiliation": {
+      "@type": "CollegeOrUniversity",
+      "name": "UNIFEOB — Centro Universitário Fundação de Ensino Octávio Bastos"
+    },
+    "knowsAbout": [
+      "C++",
+      "Python",
+      "ESP32",
+      "MQTT",
+      "Redes Cisco",
+      "HSRP",
+      "VLSM",
+      "Engenharia reversa estática",
+      "Cibersegurança",
+      "FastAPI",
+      "MongoDB",
+      "MySQL",
+      "AWS CDK"
+    ],
+    "sameAs": [
+      "https://github.com/joaoheliodev",
+      "https://www.linkedin.com/in/joao-helio-dos-reis-souza-982091238"
+    ]
+  }
+  </script>
 </head>
 <body>
   <div id="root"></div>
+  <noscript>
+    <main>
+      <h1>João Hélio</h1>
+      <p>Estudante de Ciência da Computação (UNIFEOB), buscando estágio ou vaga júnior em backend, redes e cibersegurança.</p>
+      <p>Este portfólio usa JavaScript e WebGL. Projetos: firmware ESP32, rede de campus Cisco, engenharia reversa estática e SOC em Python.</p>
+      <p><a href="https://github.com/joaoheliodev">GitHub</a> · <a href="https://www.linkedin.com/in/joao-helio-dos-reis-souza-982091238">LinkedIn</a></p>
+    </main>
+  </noscript>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
