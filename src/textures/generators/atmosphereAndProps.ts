@@ -1,19 +1,14 @@
-import { CanvasTexture, SRGBColorSpace } from 'three';
+import { CanvasTexture, SRGBColorSpace, type Texture } from 'three';
 import type { ThemeMode } from '../../data/codexData';
+import { sanctuaryTextureStore } from '../textureCache';
 import {
-  candleWaxCache,
-  floorCache,
-  getCandleHaloCache,
-  getContactShadowCache,
-  getIncenseWispCache,
-  glowCache,
-  roseCache,
-  scrollParchmentCache,
-  setCandleHaloCache,
-  setContactShadowCache,
-  setIncenseWispCache,
-  shaftCache,
-} from '../textureCache';
+  closeTransferredPayload,
+  configureSoftAtmosphericTexture,
+  configureSurfaceTexture,
+  createSolidPlaceholderTexture,
+  transferredMapToTexture,
+} from '../textureConfig';
+import { requestWorkerTextures, type JobPriority } from '../workerClient';
 
 function get2DContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   const ctx = canvas.getContext('2d');
@@ -24,11 +19,11 @@ function get2DContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 }
 
 /* --------------------------------------------------------------------------
-   Cathedral Glow, Candle Wax/Halo, Incense Smoke, Scroll, Floor, Rose & Shafts
+   Soft Atmospheric Gradients (generateMipmaps = false, LinearFilter — O2-09)
    -------------------------------------------------------------------------- */
 
-export function createCathedralGlowTexture(theme: ThemeMode): CanvasTexture {
-  const cached = glowCache.get(theme);
+export function createCathedralGlowTexture(theme: ThemeMode): Texture {
+  const cached = sanctuaryTextureStore.getSingleTexture(theme, 'glow');
   if (cached) return cached;
 
   const size = 256;
@@ -53,12 +48,13 @@ export function createCathedralGlowTexture(theme: ThemeMode): CanvasTexture {
 
   const tex = new CanvasTexture(canvas);
   tex.colorSpace = SRGBColorSpace;
-  glowCache.set(theme, tex);
+  configureSoftAtmosphericTexture(tex);
+  sanctuaryTextureStore.setSingleTexture(theme, 'glow', tex);
   return tex;
 }
 
-export function createCandleWaxTexture(theme: ThemeMode): CanvasTexture {
-  const cached = candleWaxCache.get(theme);
+export function createCandleWaxTexture(theme: ThemeMode): Texture {
+  const cached = sanctuaryTextureStore.getSingleTexture(theme, 'candleWax');
   if (cached) return cached;
 
   const w = 128;
@@ -90,13 +86,13 @@ export function createCandleWaxTexture(theme: ThemeMode): CanvasTexture {
 
   const tex = new CanvasTexture(canvas);
   tex.colorSpace = SRGBColorSpace;
-  tex.anisotropy = 4;
-  candleWaxCache.set(theme, tex);
+  configureSurfaceTexture(tex);
+  sanctuaryTextureStore.setSingleTexture(theme, 'candleWax', tex);
   return tex;
 }
 
-export function createCandleHaloTexture(): CanvasTexture {
-  const existing = getCandleHaloCache();
+export function createCandleHaloTexture(): Texture {
+  const existing = sanctuaryTextureStore.getSingleTexture('shared', 'candleHalo');
   if (existing) return existing;
 
   const size = 128;
@@ -116,12 +112,13 @@ export function createCandleHaloTexture(): CanvasTexture {
 
   const tex = new CanvasTexture(canvas);
   tex.colorSpace = SRGBColorSpace;
-  setCandleHaloCache(tex);
+  configureSoftAtmosphericTexture(tex);
+  sanctuaryTextureStore.setSingleTexture('shared', 'candleHalo', tex);
   return tex;
 }
 
-export function createIncenseWispTexture(): CanvasTexture {
-  const existing = getIncenseWispCache();
+export function createIncenseWispTexture(): Texture {
+  const existing = sanctuaryTextureStore.getSingleTexture('shared', 'incenseWisp');
   if (existing) return existing;
 
   const w = 64;
@@ -148,12 +145,13 @@ export function createIncenseWispTexture(): CanvasTexture {
 
   const tex = new CanvasTexture(canvas);
   tex.colorSpace = SRGBColorSpace;
-  setIncenseWispCache(tex);
+  configureSoftAtmosphericTexture(tex);
+  sanctuaryTextureStore.setSingleTexture('shared', 'incenseWisp', tex);
   return tex;
 }
 
-export function createScrollParchmentTexture(theme: ThemeMode): CanvasTexture {
-  const cached = scrollParchmentCache.get(theme);
+export function createScrollParchmentTexture(theme: ThemeMode): Texture {
+  const cached = sanctuaryTextureStore.getSingleTexture(theme, 'scrollParchment');
   if (cached) return cached;
 
   const w = 256;
@@ -176,7 +174,6 @@ export function createScrollParchmentTexture(theme: ThemeMode): CanvasTexture {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle manuscript ruling lines along rolled parchment
   ctx.strokeStyle = 'rgba(92, 68, 36, 0.24)';
   ctx.lineWidth = 1;
   for (let x = 24; x < w - 24; x += 14) {
@@ -187,7 +184,6 @@ export function createScrollParchmentTexture(theme: ThemeMode): CanvasTexture {
     ctx.stroke();
   }
 
-  // Central crimson silk ribbon binding the scroll
   ctx.fillStyle = '#8F2627';
   ctx.fillRect(w / 2 - 9, 0, 18, h);
   ctx.fillStyle = '#C8A446';
@@ -196,13 +192,13 @@ export function createScrollParchmentTexture(theme: ThemeMode): CanvasTexture {
 
   const tex = new CanvasTexture(canvas);
   tex.colorSpace = SRGBColorSpace;
-  tex.anisotropy = 4;
-  scrollParchmentCache.set(theme, tex);
+  configureSurfaceTexture(tex);
+  sanctuaryTextureStore.setSingleTexture(theme, 'scrollParchment', tex);
   return tex;
 }
 
-export function createContactShadowTexture(): CanvasTexture {
-  const existing = getContactShadowCache();
+export function createContactShadowTexture(): Texture {
+  const existing = sanctuaryTextureStore.getSingleTexture('shared', 'contactShadow');
   if (existing) return existing;
 
   const size = 256;
@@ -221,26 +217,72 @@ export function createContactShadowTexture(): CanvasTexture {
 
   const tex = new CanvasTexture(canvas);
   tex.colorSpace = SRGBColorSpace;
-  setContactShadowCache(tex);
+  configureSoftAtmosphericTexture(tex);
+  sanctuaryTextureStore.setSingleTexture('shared', 'contactShadow', tex);
+  return tex;
+}
+
+export function createLightShaftTexture(theme: ThemeMode): Texture {
+  const cached = sanctuaryTextureStore.getSingleTexture(theme, 'lightShaft');
+  if (cached) return cached;
+
+  const w = 256;
+  const h = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = get2DContext(canvas);
+
+  const vert = ctx.createLinearGradient(0, 0, 0, h);
+  if (theme === 'dark') {
+    vert.addColorStop(0, 'rgba(255, 222, 160, 0)');
+    vert.addColorStop(0.18, 'rgba(255, 222, 160, 0.52)');
+    vert.addColorStop(0.7, 'rgba(228, 199, 116, 0.18)');
+    vert.addColorStop(1, 'rgba(228, 199, 116, 0)');
+  } else {
+    vert.addColorStop(0, 'rgba(255, 238, 192, 0)');
+    vert.addColorStop(0.2, 'rgba(255, 238, 192, 0.42)');
+    vert.addColorStop(0.75, 'rgba(240, 212, 146, 0.14)');
+    vert.addColorStop(1, 'rgba(240, 212, 146, 0)');
+  }
+  ctx.fillStyle = vert;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'destination-in';
+  const horiz = ctx.createLinearGradient(0, 0, w, 0);
+  horiz.addColorStop(0, 'rgba(255, 255, 255, 0)');
+  horiz.addColorStop(0.28, 'rgba(255, 255, 255, 0.85)');
+  horiz.addColorStop(0.5, 'rgba(255, 255, 255, 1)');
+  horiz.addColorStop(0.72, 'rgba(255, 255, 255, 0.85)');
+  horiz.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = horiz;
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
+
+  const tex = new CanvasTexture(canvas);
+  tex.colorSpace = SRGBColorSpace;
+  configureSoftAtmosphericTexture(tex);
+  sanctuaryTextureStore.setSingleTexture(theme, 'lightShaft', tex);
   return tex;
 }
 
 /* --------------------------------------------------------------------------
-   8. Roman Opus Sectile Basilica Pavement Floor Texture (Cached)
+   Worker-Backed Opus Sectile Floor & Stained-Glass Rose Window (with Fallback)
    -------------------------------------------------------------------------- */
-export function createBasilicaFloorTexture(theme: ThemeMode): CanvasTexture {
-  const cached = floorCache.get(theme);
-  if (cached) return cached;
 
-  const size = 512;
+function buildFloorFallbackOnMainThread(theme: ThemeMode): Texture {
+  const size = sanctuaryTextureStore.getQuality().backdropSize;
+  const scale = size / 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = get2DContext(canvas);
-  const c = size / 2;
-  const isDark = theme === 'dark';
+  ctx.scale(scale, scale);
 
-  ctx.clearRect(0, 0, size, size);
+  const c = 256;
+  const isDark = theme === 'dark';
+  ctx.clearRect(0, 0, 512, 512);
 
   const bands = [
     { r0: 14, r1: 68, col: isDark ? '#1A2442' : '#E7DBBE' },
@@ -277,36 +319,31 @@ export function createBasilicaFloorTexture(theme: ThemeMode): CanvasTexture {
 
   ctx.save();
   ctx.globalCompositeOperation = 'destination-in';
-  const fade = ctx.createRadialGradient(c, c, size * 0.24, c, c, c - 4);
+  const fade = ctx.createRadialGradient(c, c, 512 * 0.24, c, c, c - 4);
   fade.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
   fade.addColorStop(0.65, 'rgba(255, 255, 255, 0.65)');
   fade.addColorStop(1, 'rgba(255, 255, 255, 0)');
   ctx.fillStyle = fade;
-  ctx.fillRect(0, 0, size, size);
+  ctx.fillRect(0, 0, 512, 512);
   ctx.restore();
 
   const tex = new CanvasTexture(canvas);
   tex.colorSpace = SRGBColorSpace;
-  tex.anisotropy = 4;
-  floorCache.set(theme, tex);
+  configureSurfaceTexture(tex);
   return tex;
 }
 
-/* --------------------------------------------------------------------------
-   9. Enriched Cathedral Stained-Glass Rose Window & Light Shafts (Cached)
-   -------------------------------------------------------------------------- */
-export function createSoftRoseWindowTexture(theme: ThemeMode): CanvasTexture {
-  const cached = roseCache.get(theme);
-  if (cached) return cached;
-
-  const size = 512;
+function buildRoseFallbackOnMainThread(theme: ThemeMode): Texture {
+  const size = sanctuaryTextureStore.getQuality().backdropSize;
+  const scale = size / 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = get2DContext(canvas);
-  const c = size / 2;
+  ctx.scale(scale, scale);
 
-  ctx.clearRect(0, 0, size, size);
+  const c = 256;
+  ctx.clearRect(0, 0, 512, 512);
 
   const bloom = ctx.createRadialGradient(c, c, 24, c, c, 252);
   if (theme === 'dark') {
@@ -331,7 +368,6 @@ export function createSoftRoseWindowTexture(theme: ThemeMode): CanvasTexture {
     ['#B65056', '#7A2C32'],
   ];
   const petalAlpha = theme === 'dark' ? 0.42 : 0.32;
-
   const count = 12;
   const slice = (Math.PI * 2) / count;
   for (let i = 0; i < count; i++) {
@@ -423,51 +459,110 @@ export function createSoftRoseWindowTexture(theme: ThemeMode): CanvasTexture {
 
   const tex = new CanvasTexture(canvas);
   tex.colorSpace = SRGBColorSpace;
-  tex.anisotropy = 4;
-  roseCache.set(theme, tex);
+  configureSurfaceTexture(tex);
   return tex;
 }
 
-export function createLightShaftTexture(theme: ThemeMode): CanvasTexture {
-  const cached = shaftCache.get(theme);
-  if (cached) return cached;
+export function requestBackdropFromWorker(
+  theme: ThemeMode,
+  priority: JobPriority = 'high'
+): void {
+  const jobKey = `${theme}:backdrop`;
+  if (!sanctuaryTextureStore.markInFlight(jobKey)) return;
 
-  const w = 256;
-  const h = 512;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = get2DContext(canvas);
+  const quality = sanctuaryTextureStore.getQuality();
+  const epoch = sanctuaryTextureStore.getBucketEpoch(theme);
 
-  const vert = ctx.createLinearGradient(0, 0, 0, h);
-  if (theme === 'dark') {
-    vert.addColorStop(0, 'rgba(255, 222, 160, 0)');
-    vert.addColorStop(0.18, 'rgba(255, 222, 160, 0.52)');
-    vert.addColorStop(0.7, 'rgba(228, 199, 116, 0.18)');
-    vert.addColorStop(1, 'rgba(228, 199, 116, 0)');
-  } else {
-    vert.addColorStop(0, 'rgba(255, 238, 192, 0)');
-    vert.addColorStop(0.2, 'rgba(255, 238, 192, 0.42)');
-    vert.addColorStop(0.75, 'rgba(240, 212, 146, 0.14)');
-    vert.addColorStop(1, 'rgba(240, 212, 146, 0)');
+  const { promise } = requestWorkerTextures(
+    {
+      type: 'GEN_BACKDROP',
+      theme,
+      size: quality.backdropSize,
+    },
+    priority
+  );
+
+  void promise
+    .then((payload) => {
+      if (!sanctuaryTextureStore.isEpochValid(theme, epoch)) {
+        closeTransferredPayload(payload);
+        sanctuaryTextureStore.clearInFlight(jobKey);
+        return;
+      }
+      const floorItem = payload.floor;
+      const roseItem = payload.rose;
+      if (!floorItem || !roseItem) {
+        closeTransferredPayload(payload);
+        throw new Error('Incomplete backdrop payload');
+      }
+      sanctuaryTextureStore.setSingleTexture(
+        theme,
+        'basilicaFloor',
+        transferredMapToTexture(floorItem, { srgb: true })
+      );
+      sanctuaryTextureStore.setSingleTexture(
+        theme,
+        'softRoseWindow',
+        transferredMapToTexture(roseItem, { srgb: true })
+      );
+      sanctuaryTextureStore.markJobReady(jobKey);
+    })
+    .catch((err: unknown) => {
+      sanctuaryTextureStore.clearInFlight(jobKey);
+      if (err instanceof Error && err.message === 'Cancelled') return;
+      if (!sanctuaryTextureStore.isEpochValid(theme, epoch)) return;
+      sanctuaryTextureStore.setSingleTexture(
+        theme,
+        'basilicaFloor',
+        buildFloorFallbackOnMainThread(theme)
+      );
+      sanctuaryTextureStore.setSingleTexture(
+        theme,
+        'softRoseWindow',
+        buildRoseFallbackOnMainThread(theme)
+      );
+      sanctuaryTextureStore.markJobReady(jobKey);
+    });
+}
+
+export function createBasilicaFloorTexture(theme: ThemeMode): Texture {
+  const cached = sanctuaryTextureStore.getSingleTexture(theme, 'basilicaFloor');
+  if (cached) {
+    if (!sanctuaryTextureStore.isJobReady(`${theme}:backdrop`)) {
+      requestBackdropFromWorker(theme, 'high');
+    }
+    return cached;
   }
-  ctx.fillStyle = vert;
-  ctx.fillRect(0, 0, w, h);
 
-  ctx.save();
-  ctx.globalCompositeOperation = 'destination-in';
-  const horiz = ctx.createLinearGradient(0, 0, w, 0);
-  horiz.addColorStop(0, 'rgba(255, 255, 255, 0)');
-  horiz.addColorStop(0.28, 'rgba(255, 255, 255, 0.85)');
-  horiz.addColorStop(0.5, 'rgba(255, 255, 255, 1)');
-  horiz.addColorStop(0.72, 'rgba(255, 255, 255, 0.85)');
-  horiz.addColorStop(1, 'rgba(255, 255, 255, 0)');
-  ctx.fillStyle = horiz;
-  ctx.fillRect(0, 0, w, h);
-  ctx.restore();
+  const isDark = theme === 'dark';
+  const placeholder = createSolidPlaceholderTexture(
+    isDark ? 21 : 239,
+    isDark ? 30 : 229,
+    isDark ? 55 : 204,
+    { srgb: true }
+  );
+  sanctuaryTextureStore.setSingleTexture(theme, 'basilicaFloor', placeholder);
+  requestBackdropFromWorker(theme, 'high');
+  return placeholder;
+}
 
-  const tex = new CanvasTexture(canvas);
-  tex.colorSpace = SRGBColorSpace;
-  shaftCache.set(theme, tex);
-  return tex;
+export function createSoftRoseWindowTexture(theme: ThemeMode): Texture {
+  const cached = sanctuaryTextureStore.getSingleTexture(theme, 'softRoseWindow');
+  if (cached) {
+    if (!sanctuaryTextureStore.isJobReady(`${theme}:backdrop`)) {
+      requestBackdropFromWorker(theme, 'high');
+    }
+    return cached;
+  }
+
+  const isDark = theme === 'dark';
+  const placeholder = createSolidPlaceholderTexture(
+    isDark ? 38 : 232,
+    isDark ? 52 : 220,
+    isDark ? 82 : 192,
+    { srgb: true }
+  );
+  sanctuaryTextureStore.setSingleTexture(theme, 'softRoseWindow', placeholder);
+  requestBackdropFromWorker(theme, 'high');
+  return placeholder;
 }

@@ -12,9 +12,13 @@ import {
    Classical Roman Architectural & Atmospheric Particle Geometry Builders
    -------------------------------------------------------------------------- */
 
-export function buildFlutedColumnGeometry(height: number): BufferGeometry {
-  const radialSegs = 80;
-  const heightSegs = 14;
+export function buildFlutedColumnGeometry(
+  height: number,
+  requestedRadialSegs = 60,
+  heightSegs = 6
+): BufferGeometry {
+  // MUST remain an exact multiple of 20 so all 20 classical flutes sample symmetrically!
+  const radialSegs = Math.max(20, Math.round(requestedRadialSegs / 20) * 20);
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];

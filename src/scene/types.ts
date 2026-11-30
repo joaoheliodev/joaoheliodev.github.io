@@ -1,8 +1,9 @@
 import type { RefObject } from 'react';
-import type { BufferGeometry, CanvasTexture } from 'three';
+import type { BufferGeometry, Material, Texture } from 'three';
 import type { ThemeMode } from '../data/codexData';
 import type { TesseraSkill } from '../data/tesseraeData';
 import type { BronzeTextureSet, MarbleTextureSet } from '../textures';
+import type { ActiveGpuTier, TierRenderConfig } from './gpuTier';
 
 export interface MoteSeed {
   x: number;
@@ -33,6 +34,20 @@ export interface SanctuaryMetrics {
   isNarrow: boolean;
   isCompactDesktop: boolean;
   isMobile: boolean;
+  p0Pos: [number, number, number];
+  p1Pos: [number, number, number];
+  p2Pos: [number, number, number];
+  p3Pos: [number, number, number];
+  p0ry: number;
+  p0s: number;
+  p1s: number;
+  p3s: number;
+}
+
+export interface DampResidualTracker {
+  cameraDelta: number;
+  monolithDelta: number;
+  keyDelta: number;
 }
 
 export interface StoneKeyProps {
@@ -40,12 +55,19 @@ export interface StoneKeyProps {
   position: [number, number, number];
   theme: ThemeMode;
   fontsReady: boolean;
+  textureVersion: number;
   keyGeometry: BufferGeometry;
+  topPlaneGeo: BufferGeometry;
+  jewelCapsuleGeo: BufferGeometry;
+  hitboxGeo: BufferGeometry;
+  hitboxMat: Material;
+  usePhysicalMaterial: boolean;
   marbleTextures: MarbleTextureSet;
   isSelected: boolean;
   isHovered: boolean;
   pressPulseRef: RefObject<Record<string, number>>;
   reducedMotionRef: RefObject<boolean>;
+  residualRef: RefObject<DampResidualTracker>;
   onHover: (id: string | null) => void;
   onSelect: (id: string) => void;
 }
@@ -53,6 +75,8 @@ export interface StoneKeyProps {
 export interface MonolithProps {
   theme: ThemeMode;
   fontsReady: boolean;
+  textureVersion: number;
+  tierConfig: TierRenderConfig;
   pressCount: number;
   selectedId: string | null;
   hoveredId: string | null;
@@ -60,17 +84,33 @@ export interface MonolithProps {
   metricsRef: RefObject<SanctuaryMetrics>;
   reducedMotionRef: RefObject<boolean>;
   pointerRef: RefObject<{ x: number; y: number }>;
+  residualRef: RefObject<DampResidualTracker>;
   marbleTextures: MarbleTextureSet;
   bronzeTextures: BronzeTextureSet;
-  candleHaloTex: CanvasTexture;
+  candleHaloTex: Texture;
   onHoverTessera: (id: string | null) => void;
   onSelectTessera: (id: string) => void;
 }
 
-export type SanctuarySceneProps = Omit<
-  MonolithProps,
-  'marbleTextures' | 'bronzeTextures' | 'candleHaloTex'
->;
+export interface SanctuarySceneProps {
+  theme: ThemeMode;
+  fontsReady: boolean;
+  tierConfig: TierRenderConfig;
+  keepDualThemeWarm: boolean;
+  frameloop: 'always' | 'demand' | 'never';
+  force3d: boolean;
+  pressCount: number;
+  selectedId: string | null;
+  hoveredId: string | null;
+  pressPulseRef: RefObject<Record<string, number>>;
+  metricsRef: RefObject<SanctuaryMetrics>;
+  reducedMotionRef: RefObject<boolean>;
+  pointerRef: RefObject<{ x: number; y: number }>;
+  onHoverTessera: (id: string | null) => void;
+  onSelectTessera: (id: string) => void;
+  onFirstFrame?: () => void;
+  onStepDownTier: () => void;
+}
 
 export interface CodexSanctuary3DProps {
   theme: ThemeMode;
@@ -83,12 +123,20 @@ export interface CodexSanctuary3DProps {
   onWebGLStatus: (available: boolean) => void;
 }
 
+export interface SanctuaryCanvasStageProps extends CodexSanctuary3DProps {
+  initialTier?: ActiveGpuTier;
+  force3d?: boolean;
+  onFirstFrame?: () => void;
+  onDegradeToFallback?: () => void;
+}
+
 declare global {
   interface Window {
     __CODEX_WEBGL_STATS__?: () => {
       drawCalls: number;
       triangles: number;
       instances: number;
+      tier: number;
     };
   }
 }

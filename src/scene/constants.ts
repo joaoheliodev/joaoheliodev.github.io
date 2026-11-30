@@ -21,6 +21,8 @@ export const COL_ANGLES_DEG = [-77, -55, -33, -11, 11, 33, 55, 77] as const;
 export const COL_COUNT = COL_ANGLES_DEG.length;
 export const ROSETTE_COUNT = COL_COUNT - 2; // 6 interior spandrel medallions
 export const ARCH_COUNT = COL_COUNT - 1; // 7 arches
+// Uniform 22° spacing -> exact half-chord radius for all 7 semicircular Roman arches
+export const ARCH_RADIUS = APSE_RADIUS * Math.sin((11 * Math.PI) / 180);
 export const COL_Y_BASE = -7.7;
 export const COL_SHAFT_H = 5.2;
 export const COL_Y_CAP = COL_Y_BASE + COL_SHAFT_H;
@@ -43,3 +45,13 @@ export const FINIAL_POSITIONS: [number, number, number][] = [
 ];
 export const FRONT_TRIGLYPHS = [-1.8, -1.2, -0.6, 0, 0.6, 1.2, 1.8] as const;
 export const SIDE_TRIGLYPHS = [-1.2, -0.6, 0, 0.6, 1.2] as const;
+
+// Static module-scope 3x4 tessera key coordinates (O2-06: prevents per-render array allocation)
+export const KEY_POSITIONS: readonly [number, number, number][] = Array.from(
+  { length: 12 },
+  (_, idx): [number, number, number] => {
+    const col = idx % 4;
+    const row = Math.floor(idx / 4);
+    return [(col - 1.5) * 1.02, 0, -0.88 + row * 0.9];
+  }
+);

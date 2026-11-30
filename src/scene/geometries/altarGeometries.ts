@@ -42,7 +42,9 @@ export function buildRoundedSlabGeometry(
   d: number,
   h: number,
   radius: number,
-  bevel: number
+  bevel: number,
+  bevelSegments = 4,
+  curveSegments = 12
 ): BufferGeometry {
   const innerW = Math.max(0.05, w - bevel * 2);
   const innerD = Math.max(0.05, d - bevel * 2);
@@ -54,8 +56,8 @@ export function buildRoundedSlabGeometry(
     bevelEnabled: true,
     bevelThickness: bevel,
     bevelSize: bevel,
-    bevelSegments: 4,
-    curveSegments: 12,
+    bevelSegments,
+    curveSegments,
   });
 
   geom.rotateX(-Math.PI / 2);
@@ -76,15 +78,15 @@ export function buildCounterHousingGeometry(): BufferGeometry {
     bevelEnabled: true,
     bevelThickness: bevel,
     bevelSize: bevel,
-    bevelSegments: 4,
-    curveSegments: 10,
+    bevelSegments: 3,
+    curveSegments: 8,
   });
   geom.center();
   geom.computeVertexNormals();
   return geom;
 }
 
-export function buildPillowyKeyGeometry(): BufferGeometry {
+export function buildPillowyKeyGeometry(bevelSegments = 5, curveSegments = 12): BufferGeometry {
   const w = 0.84;
   const d = 0.74;
   const bevel = 0.056;
@@ -97,8 +99,8 @@ export function buildPillowyKeyGeometry(): BufferGeometry {
     bevelEnabled: true,
     bevelThickness: bevel,
     bevelSize: bevel,
-    bevelSegments: 5,
-    curveSegments: 12,
+    bevelSegments,
+    curveSegments,
   });
 
   geom.rotateX(-Math.PI / 2);
@@ -209,7 +211,6 @@ export function buildWaxSealGeometry(): BufferGeometry {
 }
 
 export function buildRomanStylusGeometry(): BufferGeometry {
-  // Classical Roman bronze graphium/stilus: fine writing point -> turned grip -> flat wax-erasing spatula
   const pts = [
     new Vector2(0.001, -0.36),
     new Vector2(0.006, -0.29),
@@ -229,7 +230,6 @@ export function buildRomanStylusGeometry(): BufferGeometry {
 }
 
 export function buildScrollKnobGeometry(): BufferGeometry {
-  // Turned umbilical horn/bronze finial at each end of the rolled manuscript scroll
   const pts = [
     new Vector2(0.001, 0),
     new Vector2(0.034, 0),

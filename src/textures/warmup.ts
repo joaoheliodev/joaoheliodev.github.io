@@ -1,43 +1,53 @@
 import type { ThemeMode } from '../data/codexData';
 import type { TesseraSkill } from '../data/tesseraeData';
 import {
-  createBasilicaFloorTexture,
   createCandleWaxTexture,
   createCathedralGlowTexture,
   createLightShaftTexture,
   createScrollParchmentTexture,
-  createSoftRoseWindowTexture,
+  requestBackdropFromWorker,
 } from './generators/atmosphereAndProps';
-import { createArchitraveTexture, createKeyTesseraPbrTextures } from './generators/inscriptions';
-import { createMarbleSurfaceTextures } from './generators/pbrMaterials';
+import { requestArchitraveFromWorker, requestTesseraBatchFromWorker } from './generators/inscriptions';
+import { requestMarbleFromWorker } from './generators/pbrMaterials';
+import { sanctuaryTextureStore } from './textureCache';
+import { cancelLowPriorityWorkerJobs } from './workerClient';
 
 type IdleCapableWindow = Window & {
-  requestIdleCallback?: (cb: () => void) => number;
+  requestIdleCallback?: (cb: (deadline: IdleDeadline) => void) => number;
   cancelIdleCallback?: (handle: number) => void;
 };
 
 /* --------------------------------------------------------------------------
-   10. Non-Blocking Idle Warmup for Opposite Theme (Zero-Lag Theme Switching)
+   Non-Blocking Low-Priority Worker Warmup for Opposite Theme (O2-09)
+   Disabled automatically in Tier 1, deviceMemory <= 4, or Save-Data.
    -------------------------------------------------------------------------- */
 export function warmAlternateThemeTextures(
   currentTheme: ThemeMode,
   fontsReady: boolean,
   skills: TesseraSkill[]
 ): () => void {
+  if (!sanctuaryTextureStore.getKeepDualThemeWarm()) {
+    return () => {
+      // Disabled on low-memory / Tier 1 / Save-Data devices
+    };
+  }
+
   const alt: ThemeMode = currentTheme === 'dark' ? 'light' : 'dark';
-  const tasks: Array<() => void> = [
-    () => createMarbleSurfaceTextures(alt),
-    () => createBasilicaFloorTexture(alt),
-    () => createSoftRoseWindowTexture(alt),
-    () => createLightShaftTexture(alt),
-    () => createCathedralGlowTexture(alt),
-    () => createCandleWaxTexture(alt),
-    () => createScrollParchmentTexture(alt),
-    // Never warm :f0 fallback-font inscriptions; wait until fontsReady === true
+  const tasks: (() => void)[] = [
+    () => requestMarbleFromWorker(alt, 'low'),
+    () => requestBackdropFromWorker(alt, 'low'),
+    () => {
+      createLightShaftTexture(alt);
+      createCathedralGlowTexture(alt);
+    },
+    () => {
+      createCandleWaxTexture(alt);
+      createScrollParchmentTexture(alt);
+    },
     ...(fontsReady
       ? [
-          () => createArchitraveTexture(alt, true),
-          ...skills.map((s) => () => createKeyTesseraPbrTextures(s, alt, true)),
+          () => requestArchitraveFromWorker(alt, true, 'low'),
+          () => requestTesseraBatchFromWorker(alt, skills, true, 'low'),
         ]
       : []),
   ];
@@ -48,34 +58,41 @@ export function warmAlternateThemeTextures(
   let idleId = 0;
 
   const scheduleNext = () => {
-    if (cancelled || idx >= tasks.length) return;
+    if (cancelled || idx >= tasks.length || !sanctuaryTextureStore.getKeepDualThemeWarm()) {
+      return;
+    }
     const win = window as IdleCapableWindow;
     if (win.requestIdleCallback) {
-      idleId = win.requestIdleCallback(() => {
+      idleId = win.requestIdleCallback((deadline) => {
         idleId = 0;
-        if (cancelled || idx >= tasks.length) return;
-        const task = tasks[idx++];
-        task?.();
+        if (cancelled || !sanctuaryTextureStore.getKeepDualThemeWarm()) return;
+        do {
+          const task = tasks[idx++];
+          task?.();
+        } while (idx < tasks.length && deadline.timeRemaining() > 8);
         scheduleNext();
       });
     } else {
       timerId = window.setTimeout(() => {
         timerId = 0;
-        if (cancelled || idx >= tasks.length) return;
+        if (cancelled || idx >= tasks.length || !sanctuaryTextureStore.getKeepDualThemeWarm()) {
+          return;
+        }
         const task = tasks[idx++];
         task?.();
         scheduleNext();
-      }, 45);
+      }, 60);
     }
   };
 
   timerId = window.setTimeout(() => {
     timerId = 0;
     scheduleNext();
-  }, 600);
+  }, 650);
 
   return () => {
     cancelled = true;
+    cancelLowPriorityWorkerJobs();
     if (timerId !== 0) {
       window.clearTimeout(timerId);
       timerId = 0;

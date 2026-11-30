@@ -5,9 +5,15 @@ import type { ThemeMode } from '../../data/codexData';
 import { createCathedralEnvironmentMap } from '../../textures';
 
 /* --------------------------------------------------------------------------
-   0. Procedural HDR Sanctuary Environment (Cached Dual-Theme PMREM IBL)
+   0. Procedural HDR Sanctuary Environment (PMREM IBL with Low-RAM Eviction)
    -------------------------------------------------------------------------- */
-export function CathedralEnvironment({ theme }: { theme: ThemeMode }) {
+export function CathedralEnvironment({
+  theme,
+  keepDualThemeWarm,
+}: {
+  theme: ThemeMode;
+  keepDualThemeWarm: boolean;
+}) {
   const { gl, scene } = useThree();
   const envMapCacheRef = useRef<
     Partial<Record<ThemeMode, { texture: Texture; dispose: () => void }>>
@@ -23,7 +29,16 @@ export function CathedralEnvironment({ theme }: { theme: ThemeMode }) {
       envMapCacheRef.current[theme] = entry;
     }
     scene.environment = entry.texture;
-  }, [gl, scene, theme]);
+
+    if (!keepDualThemeWarm) {
+      const inactive: ThemeMode = theme === 'dark' ? 'light' : 'dark';
+      const stale = envMapCacheRef.current[inactive];
+      if (stale) {
+        stale.dispose();
+        delete envMapCacheRef.current[inactive];
+      }
+    }
+  }, [gl, keepDualThemeWarm, scene, theme]);
 
   useEffect(() => {
     const cache = envMapCacheRef.current;
@@ -31,6 +46,8 @@ export function CathedralEnvironment({ theme }: { theme: ThemeMode }) {
       scene.environment = null;
       cache.dark?.dispose();
       cache.light?.dispose();
+      delete cache.dark;
+      delete cache.light;
     };
   }, [scene]);
 

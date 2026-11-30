@@ -6,6 +6,9 @@ import {
   CapsuleGeometry,
   CylinderGeometry,
   MathUtils,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  PlaneGeometry,
   SphereGeometry,
   type Group,
   type InstancedMesh,
@@ -20,12 +23,12 @@ import {
   createCounterPlateTexture,
   createScrollParchmentTexture,
   createWaxSealTextures,
-  LAYER_COLORS,
 } from '../../textures';
 import {
   FINIAL_POSITIONS,
   FOOT_POSITIONS,
   FRONT_TRIGLYPHS,
+  KEY_POSITIONS,
   LAUREL_COUNT,
   screenOffset,
   SIDE_TRIGLYPHS,
@@ -45,21 +48,28 @@ import {
   buildWaxSealGeometry,
 } from '../geometries/altarGeometries';
 import {
+  DEFAULT_GLOW_COLOR,
   ENGRAVED_NORMAL_SCALE,
   MARBLE_NORMAL_SCALE,
   SCRATCH_OBJ,
-  TARGET_GLOW_COLOR,
+  SKILL_GLOW_COLORS,
 } from '../lib/scratch';
 import type { MonolithProps } from '../types';
 import { IncenseSmokeField } from './AtmosphereParticles';
 import { StoneKeyTile } from './StoneKeyTile';
 
+const INITIAL_MONOLITH_POS = screenOffset(2.26, -0.2, 0);
+
 /* --------------------------------------------------------------------------
    4. Photorealistic PBR Isometric Roman Marble Key-Altar (TABVLA ROMANA)
+      (O2-06/07/08: Shared geometries & bronze material, trimmed castShadow,
+       frustum culling + computeBoundingSphere, zero-alloc useFrame)
    -------------------------------------------------------------------------- */
 export function SanctuaryMonolith({
   theme,
   fontsReady,
+  textureVersion,
+  tierConfig,
   pressCount,
   selectedId,
   hoveredId,
@@ -67,6 +77,7 @@ export function SanctuaryMonolith({
   metricsRef,
   reducedMotionRef,
   pointerRef,
+  residualRef,
   marbleTextures,
   bronzeTextures,
   candleHaloTex,
@@ -81,7 +92,7 @@ export function SanctuaryMonolith({
   const candleLightRef = useRef<PointLight>(null);
   const altarCoreLightRef = useRef<PointLight>(null);
 
-  // Instanced static hardware refs (saving ~60 draw calls on the altar!)
+  // 7 static InstancedMesh refs on the altar
   const spokeInstRef = useRef<InstancedMesh>(null);
   const tickInstRef = useRef<InstancedMesh>(null);
   const footInstRef = useRef<InstancedMesh>(null);
@@ -91,9 +102,13 @@ export function SanctuaryMonolith({
   const collarInstRef = useRef<InstancedMesh>(null);
 
   // Sculpted PBR geometries (all disposed cleanly on unmount)
-  const keyGeometry = useMemo(() => buildPillowyKeyGeometry(), []);
+  const keyGeometry = useMemo(
+    () => buildPillowyKeyGeometry(tierConfig.keyBevelSegments, tierConfig.keyCurveSegments),
+    [tierConfig.keyBevelSegments, tierConfig.keyCurveSegments]
+  );
+  // O2-08: collarGeometry reduced to bevelSegments: 1, curveSegments: 6
   const collarGeometry = useMemo(
-    () => buildRoundedSlabGeometry(0.92, 0.82, 0.018, 0.14, 0.008),
+    () => buildRoundedSlabGeometry(0.92, 0.82, 0.018, 0.14, 0.008, 1, 6),
     []
   );
   const lowerPlinthGeo = useMemo(
@@ -123,24 +138,60 @@ export function SanctuaryMonolith({
   const stylusGeo = useMemo(() => buildRomanStylusGeometry(), []);
   const scrollKnobGeo = useMemo(() => buildScrollKnobGeometry(), []);
 
-  // Cached textures
-  const glowTexture = useMemo(() => createCathedralGlowTexture(theme), [theme]);
-  const contactShadowTex = useMemo(() => createContactShadowTexture(), []);
-  const candleWaxTex = useMemo(() => createCandleWaxTexture(theme), [theme]);
-  const scrollParchmentTex = useMemo(() => createScrollParchmentTexture(theme), [theme]);
-  const waxSealTex = useMemo(() => createWaxSealTextures(), []);
-  const architraveTex = useMemo(
-    () => createArchitraveTexture(theme, fontsReady),
-    [theme, fontsReady]
+  // Shared key sub-geometries & invisible collider (O2-06 / O2-08: -24 geometries, 144 raycast tris)
+  const topPlaneGeo = useMemo(() => new PlaneGeometry(0.64, 0.56), []);
+  const jewelCapsuleGeo = useMemo(() => new CapsuleGeometry(0.013, 0.21, 6, 12), []);
+  const hitboxGeo = useMemo(() => new BoxGeometry(0.86, 0.24, 0.76), []);
+  const hitboxMat = useMemo(
+    () =>
+      new MeshBasicMaterial({
+        colorWrite: false,
+        depthWrite: false,
+        transparent: true,
+        opacity: 0,
+      }),
+    []
   );
-  const counterTex = useMemo(
-    () => createCounterPlateTexture(pressCount, theme, fontsReady),
-    [pressCount, theme, fontsReady]
+
+  // Shared partition/cornice capsule geometries
+  const gridVGeo = useMemo(() => new CapsuleGeometry(0.013, 2.74, 4, 8), []);
+  const gridHGeo = useMemo(() => new CapsuleGeometry(0.013, 4.14, 4, 8), []);
+  const corniceHGeo = useMemo(() => new CapsuleGeometry(0.015, 4.3, 4, 8), []);
+  const corniceVGeo = useMemo(() => new CapsuleGeometry(0.015, 2.88, 4, 8), []);
+
+  const lowerMarble = theme === 'dark' ? '#17213B' : '#EAE0C6';
+  const upperMarble = theme === 'dark' ? '#1D2948' : '#F6EFE0';
+  const wellStone = theme === 'dark' ? '#0C1222' : '#D5C7A6';
+  const goldColor = theme === 'dark' ? '#D2AF48' : '#96721B';
+
+  const sharedBronzeMat = useMemo(
+    () =>
+      new MeshStandardMaterial({
+        color: goldColor,
+        bumpMap: bronzeTextures.bumpMap,
+        roughnessMap: bronzeTextures.roughnessMap,
+        bumpScale: 0.008,
+        metalness: 0.88,
+        roughness: 0.33,
+        envMapIntensity: 1.35,
+      }),
+    [bronzeTextures.bumpMap, bronzeTextures.roughnessMap, goldColor]
   );
+
+  // Store-backed O(1) textures (counterTex mutates its single persistent canvas pair in-place!)
+  const glowTexture = createCathedralGlowTexture(theme);
+  const contactShadowTex = createContactShadowTexture();
+  const candleWaxTex = createCandleWaxTexture(theme);
+  const scrollParchmentTex = createScrollParchmentTexture(theme);
+  const waxSealTex = createWaxSealTextures(fontsReady);
+  const architraveTex = createArchitraveTexture(theme, fontsReady);
+  const counterTex = createCounterPlateTexture(pressCount, theme, fontsReady);
+
+  useEffect(() => () => keyGeometry.dispose(), [keyGeometry]);
+  useEffect(() => () => sharedBronzeMat.dispose(), [sharedBronzeMat]);
 
   useEffect(
     () => () => {
-      keyGeometry.dispose();
       collarGeometry.dispose();
       lowerPlinthGeo.dispose();
       goldBandGeo.dispose();
@@ -159,9 +210,16 @@ export function SanctuaryMonolith({
       counterHousingGeo.dispose();
       stylusGeo.dispose();
       scrollKnobGeo.dispose();
+      topPlaneGeo.dispose();
+      jewelCapsuleGeo.dispose();
+      hitboxGeo.dispose();
+      hitboxMat.dispose();
+      gridVGeo.dispose();
+      gridHGeo.dispose();
+      corniceHGeo.dispose();
+      corniceVGeo.dispose();
     },
     [
-      keyGeometry,
       collarGeometry,
       lowerPlinthGeo,
       goldBandGeo,
@@ -180,10 +238,18 @@ export function SanctuaryMonolith({
       counterHousingGeo,
       stylusGeo,
       scrollKnobGeo,
+      topPlaneGeo,
+      jewelCapsuleGeo,
+      hitboxGeo,
+      hitboxMat,
+      gridVGeo,
+      gridHGeo,
+      corniceHGeo,
+      corniceVGeo,
     ]
   );
 
-  // Populate static InstancedMesh transforms on mount
+  // Populate static InstancedMesh transforms on mount + computeBoundingSphere()
   useEffect(() => {
     for (let i = 0; i < SPOKE_COUNT; i++) {
       const ang = (i / SPOKE_COUNT) * Math.PI * 2;
@@ -240,11 +306,7 @@ export function SanctuaryMonolith({
       laurelInstRef.current?.setMatrixAt(i, SCRATCH_OBJ.matrix);
     }
 
-    TESSERAE.forEach((_, idx) => {
-      const col = idx % 4;
-      const row = Math.floor(idx / 4);
-      const tx = (col - 1.5) * 1.02;
-      const tz = -0.88 + row * 0.9;
+    KEY_POSITIONS.forEach(([tx, , tz], idx) => {
       SCRATCH_OBJ.position.set(tx, 0.174, tz);
       SCRATCH_OBJ.rotation.set(0, 0, 0);
       SCRATCH_OBJ.scale.setScalar(1);
@@ -261,11 +323,14 @@ export function SanctuaryMonolith({
       laurelInstRef,
       collarInstRef,
     ].forEach((ref) => {
-      if (ref.current) ref.current.instanceMatrix.needsUpdate = true;
+      if (ref.current) {
+        ref.current.instanceMatrix.needsUpdate = true;
+        ref.current.computeBoundingSphere();
+      }
     });
   }, []);
 
-  // Scroll-choreographed isometric movement + calm candle flame breathing
+  // Scroll-choreographed isometric movement + calm candle flame breathing (Zero GC in useFrame!)
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.1);
     const monolith = monolithRef.current;
@@ -310,22 +375,39 @@ export function SanctuaryMonolith({
     const pulseAge = latestPressedAt > 0 ? performance.now() - latestPressedAt : 9999;
     const pulseEnv = pulseAge < 340 ? Math.sin((pulseAge / 340) * Math.PI) : 0;
 
+    let lightResidual = 0;
     if (altarCoreLightRef.current) {
       const glowId = hoveredId ?? selectedId;
-      const activeSkill = glowId ? TESSERAE.find((item) => item.id === glowId) : null;
-      TARGET_GLOW_COLOR.set(activeSkill ? LAYER_COLORS[activeSkill.layer] : '#E4C774');
-      altarCoreLightRef.current.color.lerp(TARGET_GLOW_COLOR, Math.min(1, dt * 6));
-      const baseInt = theme === 'dark' ? (activeSkill ? 0.58 : 0.35) : activeSkill ? 0.25 : 0.14;
+      const targetColor = glowId
+        ? (SKILL_GLOW_COLORS.get(glowId) ?? DEFAULT_GLOW_COLOR)
+        : DEFAULT_GLOW_COLOR;
+      const hasActiveSkill = glowId !== null && SKILL_GLOW_COLORS.has(glowId);
+      altarCoreLightRef.current.color.lerp(targetColor, Math.min(1, dt * 6));
+      const baseInt = theme === 'dark' ? (hasActiveSkill ? 0.58 : 0.35) : hasActiveSkill ? 0.25 : 0.14;
+      const targetInt = baseInt + pulseEnv * 0.72;
       altarCoreLightRef.current.intensity = MathUtils.damp(
         altarCoreLightRef.current.intensity,
-        baseInt + pulseEnv * 0.72,
+        targetInt,
         10,
         dt
       );
+      lightResidual = Math.abs(altarCoreLightRef.current.intensity - targetInt);
     }
 
-    const { tabulaTop, pars1Top, colophonTop, isNarrow, isCompactDesktop, isMobile, vh } =
-      metricsRef.current;
+    const {
+      tabulaTop,
+      pars1Top,
+      colophonTop,
+      vh,
+      p0Pos,
+      p1Pos,
+      p2Pos,
+      p3Pos,
+      p0ry,
+      p0s,
+      p1s,
+      p3s,
+    } = metricsRef.current;
     const scrollCenter = window.scrollY + vh * 0.5;
 
     const tTabula = MathUtils.smoothstep(
@@ -344,33 +426,14 @@ export function SanctuaryMonolith({
       colophonTop + vh * 0.12
     );
 
-    const p0Pos = isNarrow
-      ? screenOffset(isMobile ? -0.16 : 0, -1.65, isMobile ? -0.95 : -0.5)
-      : isCompactDesktop
-        ? screenOffset(2.38, -0.22, -0.45)
-        : screenOffset(2.26, -0.2, 0);
     const p0rx = 0.04;
-    const p0ry = isNarrow ? -0.62 : -0.48;
-    const p0s = isMobile ? 0.44 : isNarrow ? 0.52 : isCompactDesktop ? 0.63 : 0.74;
-
-    const p1Pos = isMobile
-      ? screenOffset(-0.16, -0.1, -1.1)
-      : isNarrow
-        ? screenOffset(0, -0.08, -0.65)
-        : screenOffset(0, -0.66, 0.35);
     const p1rx = 0.08;
     const p1ry = -0.62;
-    const p1s = isMobile ? 0.44 : isNarrow ? 0.56 : 0.92;
-
-    const p2Pos = screenOffset(0, -0.25, -4.8);
     const p2rx = 0.24;
     const p2ry = 0.35;
     const p2s = 0.58;
-
-    const p3Pos = isNarrow ? screenOffset(0, -1.75, -0.8) : screenOffset(1.92, -0.2, -0.2);
     const p3rx = 0.06;
     const p3ry = -0.35;
-    const p3s = isNarrow ? 0.5 : 0.74;
 
     let tx = MathUtils.lerp(p0Pos[0], p1Pos[0], tTabula);
     let ty = MathUtils.lerp(p0Pos[1], p1Pos[1], tTabula);
@@ -412,6 +475,7 @@ export function SanctuaryMonolith({
       monolith.position.set(tx, ty, tz);
       monolith.rotation.set(trx, tryRot, 0);
       monolith.scale.setScalar(ts);
+      residualRef.current.monolithDelta = lightResidual;
       return;
     }
 
@@ -424,17 +488,22 @@ export function SanctuaryMonolith({
 
     const nextScale = MathUtils.damp(monolith.scale.x, ts, 3.2, dt);
     monolith.scale.setScalar(nextScale);
-  });
 
-  const lowerMarble = theme === 'dark' ? '#17213B' : '#EAE0C6';
-  const upperMarble = theme === 'dark' ? '#1D2948' : '#F6EFE0';
-  const wellStone = theme === 'dark' ? '#0C1222' : '#D5C7A6';
-  const goldColor = theme === 'dark' ? '#D2AF48' : '#96721B';
+    residualRef.current.monolithDelta =
+      Math.abs(monolith.position.x - tx) +
+      Math.abs(monolith.position.y - ty) +
+      Math.abs(monolith.position.z - tz) +
+      Math.abs(monolith.rotation.x - trx) +
+      Math.abs(monolith.rotation.y - tryRot) +
+      Math.abs(monolith.rotation.z - trzImpulse) +
+      Math.abs(nextScale - ts) +
+      lightResidual;
+  });
 
   return (
     <group
       ref={monolithRef}
-      position={screenOffset(2.26, -0.2, 0)}
+      position={INITIAL_MONOLITH_POS}
       rotation={[0.04, -0.48, 0]}
       scale={0.74}
     >
@@ -454,7 +523,7 @@ export function SanctuaryMonolith({
         />
       </mesh>
 
-      {/* Floor Astrolabe Rings (Instanced Spokes & Ticks) */}
+      {/* Floor Astrolabe Rings (Instanced Spokes & Ticks — Frustum Culled) */}
       <group ref={outerHaloRef} position={[0, -0.46, 0]}>
         <mesh rotation={[-Math.PI / 2, 0, 0]}>
           <torusGeometry args={[3.48, 0.016, 8, 64]} />
@@ -466,11 +535,7 @@ export function SanctuaryMonolith({
             roughness={0.32}
           />
         </mesh>
-        <instancedMesh
-          ref={spokeInstRef}
-          args={[spokeGeo, undefined, SPOKE_COUNT]}
-          frustumCulled={false}
-        >
+        <instancedMesh ref={spokeInstRef} args={[spokeGeo, undefined, SPOKE_COUNT]}>
           <meshStandardMaterial
             color={goldColor}
             transparent
@@ -492,139 +557,119 @@ export function SanctuaryMonolith({
             roughness={0.32}
           />
         </mesh>
-        <instancedMesh
-          ref={tickInstRef}
-          args={[tickGeo, undefined, SPOKE_COUNT]}
-          frustumCulled={false}
-        >
+        <instancedMesh ref={tickInstRef} args={[tickGeo, undefined, SPOKE_COUNT]}>
           <meshStandardMaterial color={goldColor} transparent opacity={0.34} metalness={0.82} />
         </instancedMesh>
       </group>
 
-      {/* 4 Instanced Sculpted Classical Stepped Brass Reliquary Feet */}
+      {/* 4 Instanced Sculpted Classical Stepped Brass Reliquary Feet (Structural castShadow) */}
       <instancedMesh
         ref={footInstRef}
-        args={[brassFootGeo, undefined, FOOT_POSITIONS.length]}
+        args={[brassFootGeo, sharedBronzeMat, FOOT_POSITIONS.length]}
         castShadow
-        frustumCulled={false}
-      >
-        <meshStandardMaterial
-          color={goldColor}
-          bumpMap={bronzeTextures.bumpMap}
-          roughnessMap={bronzeTextures.roughnessMap}
-          bumpScale={0.008}
-          metalness={0.88}
-          roughness={0.34}
-          envMapIntensity={1.35}
-        />
-      </instancedMesh>
+      />
 
-      {/* Stepped Beveled PBR Marble Plinth Tiers with Clearcoat & Tangent-Space Normals */}
+      {/* Stepped Beveled PBR Marble Plinth Tiers (Physical in Tier 2/3, Standard in Tier 1) */}
       <mesh position={[0, -0.18, 0]} geometry={lowerPlinthGeo} castShadow receiveShadow>
-        <meshPhysicalMaterial
-          map={marbleTextures.map}
-          normalMap={marbleTextures.normalMap}
-          normalScale={MARBLE_NORMAL_SCALE}
-          roughnessMap={marbleTextures.roughnessMap}
-          color={lowerMarble}
-          roughness={0.44}
-          metalness={0.08}
-          clearcoat={0.26}
-          clearcoatRoughness={0.34}
-          envMapIntensity={1.15}
-        />
+        {tierConfig.usePhysicalAltarPlinths ? (
+          <meshPhysicalMaterial
+            map={marbleTextures.map}
+            normalMap={marbleTextures.normalMap}
+            normalScale={MARBLE_NORMAL_SCALE}
+            roughnessMap={marbleTextures.roughnessMap}
+            color={lowerMarble}
+            roughness={0.44}
+            metalness={0.08}
+            clearcoat={0.26}
+            clearcoatRoughness={0.34}
+            envMapIntensity={1.15}
+          />
+        ) : (
+          <meshStandardMaterial
+            map={marbleTextures.map}
+            normalMap={marbleTextures.normalMap}
+            normalScale={MARBLE_NORMAL_SCALE}
+            roughnessMap={marbleTextures.roughnessMap}
+            color={lowerMarble}
+            roughness={0.44}
+            metalness={0.08}
+            envMapIntensity={1.1}
+          />
+        )}
       </mesh>
 
-      {/* Brushed Antique-Gold Reveal Band */}
-      <mesh position={[0, -0.075, 0]} geometry={goldBandGeo} castShadow receiveShadow>
-        <meshStandardMaterial
-          color={goldColor}
-          bumpMap={bronzeTextures.bumpMap}
-          roughnessMap={bronzeTextures.roughnessMap}
-          bumpScale={0.008}
-          metalness={0.88}
-          roughness={0.34}
-          envMapIntensity={1.35}
-        />
-      </mesh>
+      {/* Brushed Antique-Gold Reveal Band (Structural castShadow) */}
+      <mesh
+        position={[0, -0.075, 0]}
+        geometry={goldBandGeo}
+        material={sharedBronzeMat}
+        dispose={null}
+        castShadow
+        receiveShadow
+      />
 
       <mesh position={[0, 0.05, 0]} geometry={upperPlinthGeo} castShadow receiveShadow>
-        <meshPhysicalMaterial
-          map={marbleTextures.map}
-          normalMap={marbleTextures.normalMap}
-          normalScale={MARBLE_NORMAL_SCALE}
-          roughnessMap={marbleTextures.roughnessMap}
-          color={upperMarble}
-          roughness={0.38}
-          metalness={0.08}
-          clearcoat={0.28}
-          clearcoatRoughness={0.3}
-          envMapIntensity={1.15}
-        />
+        {tierConfig.usePhysicalAltarPlinths ? (
+          <meshPhysicalMaterial
+            map={marbleTextures.map}
+            normalMap={marbleTextures.normalMap}
+            normalScale={MARBLE_NORMAL_SCALE}
+            roughnessMap={marbleTextures.roughnessMap}
+            color={upperMarble}
+            roughness={0.38}
+            metalness={0.08}
+            clearcoat={0.28}
+            clearcoatRoughness={0.3}
+            envMapIntensity={1.15}
+          />
+        ) : (
+          <meshStandardMaterial
+            map={marbleTextures.map}
+            normalMap={marbleTextures.normalMap}
+            normalScale={MARBLE_NORMAL_SCALE}
+            roughnessMap={marbleTextures.roughnessMap}
+            color={upperMarble}
+            roughness={0.38}
+            metalness={0.08}
+            envMapIntensity={1.1}
+          />
+        )}
       </mesh>
 
-      {/* 12 Instanced Brushed-Bronze Roman Triglyphs Along Front & Left Fascia */}
-      <instancedMesh
-        ref={triglyphInstRef}
-        args={[triglyphGeo, undefined, TRIGLYPH_COUNT]}
-        castShadow
-        frustumCulled={false}
-      >
-        <meshStandardMaterial
-          color={goldColor}
-          bumpMap={bronzeTextures.bumpMap}
-          roughnessMap={bronzeTextures.roughnessMap}
-          bumpScale={0.008}
-          metalness={0.88}
-          roughness={0.34}
-          envMapIntensity={1.35}
-        />
-      </instancedMesh>
-
-      {/* 4 Instanced Corner Brushed-Bronze Finial Studs */}
+      {/* 12 Instanced Triglyphs & 4 Finials (O2-07: sub-texel castShadow removed!) */}
+      <instancedMesh ref={triglyphInstRef} args={[triglyphGeo, sharedBronzeMat, TRIGLYPH_COUNT]} />
       <instancedMesh
         ref={finialInstRef}
-        args={[finialGeo, undefined, FINIAL_POSITIONS.length]}
-        castShadow
-        frustumCulled={false}
-      >
-        <meshStandardMaterial
-          color={goldColor}
-          bumpMap={bronzeTextures.bumpMap}
-          roughnessMap={bronzeTextures.roughnessMap}
-          bumpScale={0.008}
-          metalness={0.88}
-          roughness={0.3}
-          envMapIntensity={1.35}
-        />
-      </instancedMesh>
+        args={[finialGeo, sharedBronzeMat, FINIAL_POSITIONS.length]}
+      />
 
       {/* Two Realistic Roman Brass Votive Candles + Rising Warm Incense Smoke Wisps */}
-      <IncenseSmokeField theme={theme} reducedMotionRef={reducedMotionRef} />
-      <pointLight
-        ref={candleLightRef}
-        position={[0, 1.25, -1.7]}
-        distance={7.5}
-        decay={2}
-        intensity={theme === 'dark' ? 1.55 : 0.72}
-        color="#FFD38E"
+      <IncenseSmokeField
+        theme={theme}
+        wispCount={tierConfig.wispCount}
+        reducedMotionRef={reducedMotionRef}
       />
+      {tierConfig.enableSecondaryLights && (
+        <pointLight
+          ref={candleLightRef}
+          position={[0, 1.25, -1.7]}
+          distance={7.5}
+          decay={2}
+          intensity={theme === 'dark' ? 1.55 : 0.72}
+          color="#FFD38E"
+        />
+      )}
       {[
         { pos: [-2.64, -0.075, -1.94] as [number, number, number], ref: flameLRef },
         { pos: [2.64, -0.075, -1.94] as [number, number, number], ref: flameRRef },
       ].map(({ pos, ref }, idx) => (
         <group key={`votive-${idx}`} position={pos}>
-          <mesh geometry={candlestickGeo} castShadow>
-            <meshStandardMaterial
-              color={goldColor}
-              bumpMap={bronzeTextures.bumpMap}
-              roughnessMap={bronzeTextures.roughnessMap}
-              bumpScale={0.008}
-              metalness={0.88}
-              roughness={0.32}
-              envMapIntensity={1.35}
-            />
-          </mesh>
+          <mesh
+            geometry={candlestickGeo}
+            material={sharedBronzeMat}
+            dispose={null}
+            castShadow
+          />
 
           <mesh geometry={candleWaxGeo} castShadow>
             <meshStandardMaterial
@@ -691,79 +736,55 @@ export function SanctuaryMonolith({
         />
       </mesh>
 
-      {/* Carved Brushed-Bronze Reliquary Grid Coffer Partition Bars */}
+      {/* Shared Brushed-Bronze Reliquary Grid Coffer Partitions & Cornice Strips */}
       {[-1.02, 0, 1.02].map((gx) => (
-        <mesh key={`grid-v-${gx}`} position={[gx, 0.18, 0.02]} rotation={[Math.PI / 2, 0, 0]}>
-          <capsuleGeometry args={[0.013, 2.74, 4, 8]} />
-          <meshStandardMaterial
-            color={goldColor}
-            bumpMap={bronzeTextures.bumpMap}
-            roughnessMap={bronzeTextures.roughnessMap}
-            metalness={0.88}
-            roughness={0.34}
-            envMapIntensity={1.35}
-          />
-        </mesh>
+        <mesh
+          key={`grid-v-${gx}`}
+          position={[gx, 0.18, 0.02]}
+          rotation={[Math.PI / 2, 0, 0]}
+          geometry={gridVGeo}
+          material={sharedBronzeMat}
+          dispose={null}
+        />
       ))}
       {[-0.43, 0.47].map((gz) => (
-        <mesh key={`grid-h-${gz}`} position={[0, 0.18, gz]} rotation={[0, 0, Math.PI / 2]}>
-          <capsuleGeometry args={[0.013, 4.14, 4, 8]} />
-          <meshStandardMaterial
-            color={goldColor}
-            bumpMap={bronzeTextures.bumpMap}
-            roughnessMap={bronzeTextures.roughnessMap}
-            metalness={0.88}
-            roughness={0.34}
-            envMapIntensity={1.35}
-          />
-        </mesh>
+        <mesh
+          key={`grid-h-${gz}`}
+          position={[0, 0.18, gz]}
+          rotation={[0, 0, Math.PI / 2]}
+          geometry={gridHGeo}
+          material={sharedBronzeMat}
+          dispose={null}
+        />
       ))}
-
-      {/* Rounded Brushed-Bronze Cornice Strips Framing the Basin */}
-      <mesh position={[0, 0.18, -1.43]} rotation={[0, 0, Math.PI / 2]}>
-        <capsuleGeometry args={[0.015, 4.3, 4, 8]} />
-        <meshStandardMaterial
-          color={goldColor}
-          bumpMap={bronzeTextures.bumpMap}
-          roughnessMap={bronzeTextures.roughnessMap}
-          metalness={0.88}
-          roughness={0.32}
-          envMapIntensity={1.35}
-        />
-      </mesh>
-      <mesh position={[0, 0.18, 1.47]} rotation={[0, 0, Math.PI / 2]}>
-        <capsuleGeometry args={[0.015, 4.3, 4, 8]} />
-        <meshStandardMaterial
-          color={goldColor}
-          bumpMap={bronzeTextures.bumpMap}
-          roughnessMap={bronzeTextures.roughnessMap}
-          metalness={0.88}
-          roughness={0.32}
-          envMapIntensity={1.35}
-        />
-      </mesh>
-      <mesh position={[-2.15, 0.18, 0.02]} rotation={[Math.PI / 2, 0, 0]}>
-        <capsuleGeometry args={[0.015, 2.88, 4, 8]} />
-        <meshStandardMaterial
-          color={goldColor}
-          bumpMap={bronzeTextures.bumpMap}
-          roughnessMap={bronzeTextures.roughnessMap}
-          metalness={0.88}
-          roughness={0.32}
-          envMapIntensity={1.35}
-        />
-      </mesh>
-      <mesh position={[2.15, 0.18, 0.02]} rotation={[Math.PI / 2, 0, 0]}>
-        <capsuleGeometry args={[0.015, 2.88, 4, 8]} />
-        <meshStandardMaterial
-          color={goldColor}
-          bumpMap={bronzeTextures.bumpMap}
-          roughnessMap={bronzeTextures.roughnessMap}
-          metalness={0.88}
-          roughness={0.32}
-          envMapIntensity={1.35}
-        />
-      </mesh>
+      <mesh
+        position={[0, 0.18, -1.43]}
+        rotation={[0, 0, Math.PI / 2]}
+        geometry={corniceHGeo}
+        material={sharedBronzeMat}
+        dispose={null}
+      />
+      <mesh
+        position={[0, 0.18, 1.47]}
+        rotation={[0, 0, Math.PI / 2]}
+        geometry={corniceHGeo}
+        material={sharedBronzeMat}
+        dispose={null}
+      />
+      <mesh
+        position={[-2.15, 0.18, 0.02]}
+        rotation={[Math.PI / 2, 0, 0]}
+        geometry={corniceVGeo}
+        material={sharedBronzeMat}
+        dispose={null}
+      />
+      <mesh
+        position={[2.15, 0.18, 0.02]}
+        rotation={[Math.PI / 2, 0, 0]}
+        geometry={corniceVGeo}
+        material={sharedBronzeMat}
+        dispose={null}
+      />
 
       {/* Physically Lit Engraved Back Architrave Plaque */}
       <mesh position={[0, 0.176, -1.64]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
@@ -780,71 +801,54 @@ export function SanctuaryMonolith({
         />
       </mesh>
 
-      {/* Sculpted 3D Brushed-Bronze Chi-Rho (☧) Medallion with Instanced Laurel Wreath — Back-Left */}
+      {/* Sculpted 3D Brushed-Bronze Chi-Rho (☧) Medallion — Back-Left (sub-texel castShadow removed) */}
       <group position={[-1.92, 0.2, -1.64]} rotation={[-Math.PI / 2, 0, 0]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.21, 0.24, 0.06, 24]} />
-          <meshStandardMaterial
-            map={marbleTextures.map}
-            color={lowerMarble}
-            roughness={0.5}
-          />
+          <meshStandardMaterial map={marbleTextures.map} color={lowerMarble} roughness={0.5} />
         </mesh>
-        <mesh position={[0, 0, 0.032]}>
+        <mesh position={[0, 0, 0.032]} material={sharedBronzeMat} dispose={null}>
           <torusGeometry args={[0.21, 0.018, 8, 28]} />
-          <meshStandardMaterial
-            color={goldColor}
-            bumpMap={bronzeTextures.bumpMap}
-            roughnessMap={bronzeTextures.roughnessMap}
-            metalness={0.88}
-            roughness={0.3}
-            envMapIntensity={1.35}
-          />
         </mesh>
-        <instancedMesh
-          ref={laurelInstRef}
-          args={[laurelLeafGeo, undefined, LAUREL_COUNT]}
-          castShadow
-          frustumCulled={false}
-        >
-          <meshStandardMaterial
-            color={goldColor}
-            metalness={0.88}
-            roughness={0.28}
-            envMapIntensity={1.35}
-          />
-        </instancedMesh>
-        <mesh position={[0, 0, 0.045]} castShadow>
+        <instancedMesh ref={laurelInstRef} args={[laurelLeafGeo, sharedBronzeMat, LAUREL_COUNT]} />
+        <mesh position={[0, 0, 0.045]} material={sharedBronzeMat} dispose={null}>
           <boxGeometry args={[0.032, 0.28, 0.03]} />
-          <meshStandardMaterial color={goldColor} metalness={0.88} roughness={0.28} />
         </mesh>
-        <mesh position={[0.045, 0.08, 0.045]} rotation={[0, 0, -Math.PI * 0.5]} castShadow>
+        <mesh
+          position={[0.045, 0.08, 0.045]}
+          rotation={[0, 0, -Math.PI * 0.5]}
+          material={sharedBronzeMat}
+          dispose={null}
+        >
           <torusGeometry args={[0.055, 0.015, 8, 20, Math.PI]} />
-          <meshStandardMaterial color={goldColor} metalness={0.88} roughness={0.28} />
         </mesh>
-        <mesh position={[0, -0.02, 0.045]} rotation={[0, 0, 0.68]} castShadow>
+        <mesh
+          position={[0, -0.02, 0.045]}
+          rotation={[0, 0, 0.68]}
+          material={sharedBronzeMat}
+          dispose={null}
+        >
           <boxGeometry args={[0.026, 0.22, 0.028]} />
-          <meshStandardMaterial color={goldColor} metalness={0.88} roughness={0.28} />
         </mesh>
-        <mesh position={[0, -0.02, 0.045]} rotation={[0, 0, -0.68]} castShadow>
+        <mesh
+          position={[0, -0.02, 0.045]}
+          rotation={[0, 0, -0.68]}
+          material={sharedBronzeMat}
+          dispose={null}
+        >
           <boxGeometry args={[0.026, 0.22, 0.028]} />
-          <meshStandardMaterial color={goldColor} metalness={0.88} roughness={0.28} />
         </mesh>
       </group>
 
-      {/* Live Angled Brushed-Bronze Counter Lectern (CVSTOS) with Crystal Glass Cover — Back-Right */}
+      {/* Live Angled Brushed-Bronze Counter Lectern (CVSTOS) — Back-Right */}
       <group position={[1.86, 0.29, -1.64]} rotation={[-0.85, 0, 0]}>
-        <mesh geometry={counterHousingGeo} castShadow receiveShadow>
-          <meshStandardMaterial
-            color={goldColor}
-            bumpMap={bronzeTextures.bumpMap}
-            roughnessMap={bronzeTextures.roughnessMap}
-            bumpScale={0.008}
-            metalness={0.88}
-            roughness={0.34}
-            envMapIntensity={1.35}
-          />
-        </mesh>
+        <mesh
+          geometry={counterHousingGeo}
+          material={sharedBronzeMat}
+          dispose={null}
+          castShadow
+          receiveShadow
+        />
         <mesh position={[0, 0, 0.082]}>
           <planeGeometry args={[0.66, 0.28]} />
           <meshStandardMaterial
@@ -860,92 +864,88 @@ export function SanctuaryMonolith({
         </mesh>
         <mesh position={[0, 0, 0.089]}>
           <planeGeometry args={[0.66, 0.28]} />
-          <meshPhysicalMaterial
-            color="#FFFFFF"
-            transparent
-            opacity={0.13}
-            roughness={0.06}
-            metalness={0}
-            clearcoat={1}
-            clearcoatRoughness={0.05}
-            envMapIntensity={1.4}
-          />
+          {tierConfig.usePhysicalProps ? (
+            <meshPhysicalMaterial
+              color="#FFFFFF"
+              transparent
+              opacity={0.13}
+              roughness={0.06}
+              metalness={0}
+              clearcoat={1}
+              clearcoatRoughness={0.05}
+              envMapIntensity={1.4}
+            />
+          ) : (
+            <meshStandardMaterial
+              color="#FFFFFF"
+              transparent
+              opacity={0.13}
+              roughness={0.08}
+              metalness={0.1}
+              envMapIntensity={1.25}
+            />
+          )}
         </mesh>
       </group>
 
       {/* Authentic Melted Crimson Sealing-Wax Stamp (SIGILLVM + ☧) — Front-Left Apron */}
       <mesh position={[-1.92, 0.172, 1.65]} geometry={waxSealGeo} castShadow receiveShadow>
-        <meshPhysicalMaterial
-          map={waxSealTex.map}
-          normalMap={waxSealTex.normalMap}
-          normalScale={ENGRAVED_NORMAL_SCALE}
-          roughness={0.34}
-          metalness={0.06}
-          clearcoat={0.65}
-          clearcoatRoughness={0.24}
-          envMapIntensity={1.1}
-        />
+        {tierConfig.usePhysicalProps ? (
+          <meshPhysicalMaterial
+            map={waxSealTex.map}
+            normalMap={waxSealTex.normalMap}
+            normalScale={ENGRAVED_NORMAL_SCALE}
+            roughness={0.34}
+            metalness={0.06}
+            clearcoat={0.65}
+            clearcoatRoughness={0.24}
+            envMapIntensity={1.1}
+          />
+        ) : (
+          <meshStandardMaterial
+            map={waxSealTex.map}
+            normalMap={waxSealTex.normalMap}
+            normalScale={ENGRAVED_NORMAL_SCALE}
+            roughness={0.32}
+            metalness={0.06}
+            envMapIntensity={1.05}
+          />
+        )}
       </mesh>
 
-      {/* Rolled Vellum Manuscript Scroll (Volumen) & Turned Bronze Stylus (Graphium) — Front Center Apron */}
+      {/* Rolled Vellum Manuscript Scroll (Volumen) & Turned Bronze Stylus — Front Center Apron */}
       <group position={[-0.08, 0.224, 1.65]} rotation={[0, 0.055, 0]}>
-        {/* Rolled parchment body */}
         <mesh rotation={[0, 0, Math.PI / 2]} castShadow receiveShadow>
           <cylinderGeometry args={[0.054, 0.054, 1.18, 24]} />
           <meshStandardMaterial map={scrollParchmentTex} roughness={0.78} metalness={0.04} />
         </mesh>
-        {/* Turned bronze umbilical end knobs */}
         <mesh
           position={[-0.59, 0, 0]}
           rotation={[0, 0, Math.PI / 2]}
           geometry={scrollKnobGeo}
-          castShadow
-        >
-          <meshStandardMaterial
-            color={goldColor}
-            bumpMap={bronzeTextures.bumpMap}
-            roughnessMap={bronzeTextures.roughnessMap}
-            metalness={0.88}
-            roughness={0.3}
-          />
-        </mesh>
+          material={sharedBronzeMat}
+          dispose={null}
+        />
         <mesh
           position={[0.59, 0, 0]}
           rotation={[0, 0, -Math.PI / 2]}
           geometry={scrollKnobGeo}
-          castShadow
-        >
-          <meshStandardMaterial
-            color={goldColor}
-            bumpMap={bronzeTextures.bumpMap}
-            roughnessMap={bronzeTextures.roughnessMap}
-            metalness={0.88}
-            roughness={0.3}
-          />
-        </mesh>
-        {/* Brass signet ring clasp over crimson ribbon */}
-        <mesh rotation={[0, Math.PI / 2, 0]} castShadow>
+          material={sharedBronzeMat}
+          dispose={null}
+        />
+        <mesh rotation={[0, Math.PI / 2, 0]} material={sharedBronzeMat} dispose={null}>
           <torusGeometry args={[0.057, 0.008, 8, 24]} />
-          <meshStandardMaterial color={goldColor} metalness={0.9} roughness={0.26} />
         </mesh>
       </group>
 
-      {/* Resting Turned Roman Bronze Stylus (Graphium) Beside the Scroll */}
+      {/* Resting Turned Roman Bronze Stylus Beside the Scroll (sub-texel castShadow removed) */}
       <mesh
         position={[0.18, 0.188, 1.78]}
         rotation={[0, -0.16, 0]}
         geometry={stylusGeo}
-        castShadow
-      >
-        <meshStandardMaterial
-          color={goldColor}
-          bumpMap={bronzeTextures.bumpMap}
-          roughnessMap={bronzeTextures.roughnessMap}
-          metalness={0.9}
-          roughness={0.26}
-          envMapIntensity={1.4}
-        />
-      </mesh>
+        material={sharedBronzeMat}
+        dispose={null}
+      />
 
       {/* Subtle Gilded Compass / Cross Medallion — Front-Right Apron */}
       <group position={[1.92, 0.19, 1.65]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -953,69 +953,49 @@ export function SanctuaryMonolith({
           <cylinderGeometry args={[0.15, 0.17, 0.032, 24]} />
           <meshStandardMaterial color={lowerMarble} roughness={0.5} />
         </mesh>
-        <mesh position={[0, 0, 0.018]}>
+        <mesh position={[0, 0, 0.018]} material={sharedBronzeMat} dispose={null}>
           <torusGeometry args={[0.13, 0.011, 8, 24]} />
-          <meshStandardMaterial
-            color={goldColor}
-            bumpMap={bronzeTextures.bumpMap}
-            roughnessMap={bronzeTextures.roughnessMap}
-            metalness={0.88}
-            roughness={0.3}
-          />
         </mesh>
-        <mesh position={[0, 0, 0.02]}>
+        <mesh position={[0, 0, 0.02]} material={sharedBronzeMat} dispose={null}>
           <boxGeometry args={[0.2, 0.02, 0.014]} />
-          <meshStandardMaterial color={goldColor} metalness={0.88} roughness={0.3} />
         </mesh>
-        <mesh position={[0, 0, 0.02]}>
+        <mesh position={[0, 0, 0.02]} material={sharedBronzeMat} dispose={null}>
           <boxGeometry args={[0.02, 0.2, 0.014]} />
-          <meshStandardMaterial color={goldColor} metalness={0.88} roughness={0.3} />
         </mesh>
       </group>
 
-      {/* 12 Instanced Recessed Brushed-Bronze Socket Collars */}
+      {/* 12 Instanced Recessed Brushed-Bronze Socket Collars (Frustum Culled) */}
       <instancedMesh
         ref={collarInstRef}
-        args={[collarGeometry, undefined, TESSERAE.length]}
+        args={[collarGeometry, sharedBronzeMat, TESSERAE.length]}
         receiveShadow
-        frustumCulled={false}
-      >
-        <meshStandardMaterial
-          color={goldColor}
-          bumpMap={bronzeTextures.bumpMap}
-          roughnessMap={bronzeTextures.roughnessMap}
-          bumpScale={0.008}
-          metalness={0.86}
-          roughness={0.34}
-          envMapIntensity={1.3}
+      />
+
+      {/* 12 Interactive Memoized PBR Stone Key-Tesserae */}
+      {TESSERAE.map((skill, idx) => (
+        <StoneKeyTile
+          key={skill.id}
+          skill={skill}
+          position={KEY_POSITIONS[idx] ?? [0, 0, 0]}
+          theme={theme}
+          fontsReady={fontsReady}
+          textureVersion={textureVersion}
+          keyGeometry={keyGeometry}
+          topPlaneGeo={topPlaneGeo}
+          jewelCapsuleGeo={jewelCapsuleGeo}
+          hitboxGeo={hitboxGeo}
+          hitboxMat={hitboxMat}
+          usePhysicalMaterial={tierConfig.usePhysicalAltarPlinths}
+          marbleTextures={marbleTextures}
+          isSelected={selectedId === skill.id}
+          isHovered={hoveredId === skill.id}
+          pressPulseRef={pressPulseRef}
+          reducedMotionRef={reducedMotionRef}
+          residualRef={residualRef}
+          onHover={onHoverTessera}
+          onSelect={onSelectTessera}
         />
-      </instancedMesh>
-
-      {/* 12 Interactive Pillowy PBR Stone Key-Tesserae */}
-      {TESSERAE.map((skill, idx) => {
-        const col = idx % 4;
-        const row = Math.floor(idx / 4);
-        const tx = (col - 1.5) * 1.02;
-        const tz = -0.88 + row * 0.9;
-
-        return (
-          <StoneKeyTile
-            key={skill.id}
-            skill={skill}
-            position={[tx, 0, tz]}
-            theme={theme}
-            fontsReady={fontsReady}
-            keyGeometry={keyGeometry}
-            marbleTextures={marbleTextures}
-            isSelected={selectedId === skill.id}
-            isHovered={hoveredId === skill.id}
-            pressPulseRef={pressPulseRef}
-            reducedMotionRef={reducedMotionRef}
-            onHover={onHoverTessera}
-            onSelect={onSelectTessera}
-          />
-        );
-      })}
+      ))}
     </group>
   );
 }

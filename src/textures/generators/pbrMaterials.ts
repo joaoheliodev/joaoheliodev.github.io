@@ -2,14 +2,15 @@ import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three';
 import type { ThemeMode } from '../../data/codexData';
 import { clampByte, hash2D, lerpNum, tileFbm, tileValueNoise } from '../math/noise';
 import { heightCanvasToNormalTexture } from '../math/normalMap';
+import { sanctuaryTextureStore } from '../textureCache';
 import {
-  getBronzeCache,
-  getWaxSealCache,
-  marbleCache,
-  setBronzeCache,
-  setWaxSealCache,
-} from '../textureCache';
+  closeTransferredPayload,
+  configureSurfaceTexture,
+  createSolidPlaceholderTexture,
+  transferredMapToTexture,
+} from '../textureConfig';
 import type { BronzeTextureSet, MarbleTextureSet, WaxSealTextureSet } from '../types';
+import { requestWorkerTextures, type JobPriority } from '../workerClient';
 
 function get2DContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   const ctx = canvas.getContext('2d');
@@ -20,13 +21,13 @@ function get2DContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 }
 
 /* --------------------------------------------------------------------------
-   2. Domain-Warped fBm PBR Marble Maps (Cached per Theme)
+   Main-Thread Fallback Generators (Only Invoked When Worker/Offscreen Fails)
    -------------------------------------------------------------------------- */
-export function createMarbleSurfaceTextures(theme: ThemeMode): MarbleTextureSet {
-  const cached = marbleCache.get(theme);
-  if (cached) return cached;
 
-  const size = 384; // Crisp 384x384 anisotropic repeat (44% fewer pixels than 512, identical visual detail)
+function buildMarbleFallbackOnMainThread(theme: ThemeMode): MarbleTextureSet {
+  const quality = sanctuaryTextureStore.getQuality();
+  const size = quality.marbleSize;
+  const [warpOct, secOct] = quality.marbleOctaves;
   const invSize = 1 / size;
 
   const colorCanvas = document.createElement('canvas');
@@ -59,8 +60,8 @@ export function createMarbleSurfaceTextures(theme: ThemeMode): MarbleTextureSet 
       const u = x * invSize;
       const idx = (rowOff + x) << 2;
 
-      const warp = tileFbm(u, v, 3, 4, 101);
-      const secondary = tileFbm(u + warp * 0.35, v - warp * 0.3, 4, 3, 211);
+      const warp = tileFbm(u, v, 3, warpOct, 101);
+      const secondary = tileFbm(u + warp * 0.35, v - warp * 0.3, 4, secOct, 211);
       const grain = tileValueNoise(u * 28, v * 28, 28, 307);
 
       const primarySin = Math.abs(
@@ -68,7 +69,7 @@ export function createMarbleSurfaceTextures(theme: ThemeMode): MarbleTextureSet 
       );
       const oneMinusP = 1 - primarySin;
       const p2 = oneMinusP > 0 ? oneMinusP * oneMinusP : 0;
-      const vein = p2 * p2 * p2; // ~pow(6) without expensive Math.pow
+      const vein = p2 * p2 * p2;
 
       const goldSin = Math.abs(Math.sin((u * 1.6 - v * 2.3 + warp * 2.8 + 0.65) * Math.PI));
       const oneMinusG = 1 - goldSin;
@@ -137,7 +138,7 @@ export function createMarbleSurfaceTextures(theme: ThemeMode): MarbleTextureSet 
   map.colorSpace = SRGBColorSpace;
   map.wrapS = RepeatWrapping;
   map.wrapT = RepeatWrapping;
-  map.anisotropy = 4;
+  configureSurfaceTexture(map);
 
   const normalMap = heightCanvasToNormalTexture(heightCanvas, 2.2, true);
   heightCanvas.width = 0;
@@ -146,21 +147,15 @@ export function createMarbleSurfaceTextures(theme: ThemeMode): MarbleTextureSet 
   const roughnessMap = new CanvasTexture(roughCanvas);
   roughnessMap.wrapS = RepeatWrapping;
   roughnessMap.wrapT = RepeatWrapping;
-  roughnessMap.anisotropy = 4;
+  configureSurfaceTexture(roughnessMap);
 
-  const result: MarbleTextureSet = { map, normalMap, roughnessMap };
-  marbleCache.set(theme, result);
-  return result;
+  return { map, normalMap, roughnessMap };
 }
 
-/* --------------------------------------------------------------------------
-   3. Brushed Antique Bronze PBR Maps (Cached Globally)
-   -------------------------------------------------------------------------- */
-export function createBrushedBronzeTextures(): BronzeTextureSet {
-  const existing = getBronzeCache();
-  if (existing) return existing;
-
-  const size = 256;
+function buildBronzeFallbackOnMainThread(): BronzeTextureSet {
+  const quality = sanctuaryTextureStore.getQuality();
+  const size = quality.bronzeSize;
+  const octaves = quality.bronzeOctaves;
   const invSize = 1 / size;
 
   const bumpCanvas = document.createElement('canvas');
@@ -184,7 +179,7 @@ export function createBrushedBronzeTextures(): BronzeTextureSet {
     for (let x = 0; x < size; x++) {
       const u = x * invSize;
       const idx = (rowOff + x) << 2;
-      const patina = tileFbm(u, v, 4, 3, 601);
+      const patina = tileFbm(u, v, 4, octaves, 601);
       const micro = tileValueNoise(u * 20, v * 8, 20, 613);
       const streak = rowStreak * 0.65 + micro * 0.35;
 
@@ -208,37 +203,32 @@ export function createBrushedBronzeTextures(): BronzeTextureSet {
   const bumpMap = new CanvasTexture(bumpCanvas);
   bumpMap.wrapS = RepeatWrapping;
   bumpMap.wrapT = RepeatWrapping;
-  bumpMap.anisotropy = 4;
+  configureSurfaceTexture(bumpMap);
 
   const roughnessMap = new CanvasTexture(roughCanvas);
   roughnessMap.wrapS = RepeatWrapping;
   roughnessMap.wrapT = RepeatWrapping;
-  roughnessMap.anisotropy = 4;
+  configureSurfaceTexture(roughnessMap);
 
-  const result: BronzeTextureSet = { bumpMap, roughnessMap };
-  setBronzeCache(result);
-  return result;
+  return { bumpMap, roughnessMap };
 }
 
-/* --------------------------------------------------------------------------
-   7. Embossed Crimson Sealing Wax Seal (SIGILLVM + ☧) Maps
-   -------------------------------------------------------------------------- */
-export function createWaxSealTextures(): WaxSealTextureSet {
-  const existing = getWaxSealCache();
-  if (existing) return existing;
-
-  const size = 256;
-  const c = size / 2;
+function buildWaxSealFallbackOnMainThread(): WaxSealTextureSet {
+  const size = sanctuaryTextureStore.getQuality().waxSealSize;
+  const scale = size / 256;
+  const c = 128;
 
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = get2DContext(canvas);
+  ctx.scale(scale, scale);
 
   const heightCanvas = document.createElement('canvas');
   heightCanvas.width = size;
   heightCanvas.height = size;
   const bctx = get2DContext(heightCanvas);
+  bctx.scale(scale, scale);
 
   const waxGrad = ctx.createRadialGradient(c - 18, c - 18, 10, c, c, c - 4);
   waxGrad.addColorStop(0, '#BC4344');
@@ -246,10 +236,10 @@ export function createWaxSealTextures(): WaxSealTextureSet {
   waxGrad.addColorStop(0.82, '#B63F40');
   waxGrad.addColorStop(1, '#701B1C');
   ctx.fillStyle = waxGrad;
-  ctx.fillRect(0, 0, size, size);
+  ctx.fillRect(0, 0, 256, 256);
 
   bctx.fillStyle = '#5C5C5C';
-  bctx.fillRect(0, 0, size, size);
+  bctx.fillRect(0, 0, 256, 256);
 
   bctx.strokeStyle = '#CFCFCF';
   bctx.lineWidth = 22;
@@ -299,13 +289,202 @@ export function createWaxSealTextures(): WaxSealTextureSet {
 
   const map = new CanvasTexture(canvas);
   map.colorSpace = SRGBColorSpace;
-  map.anisotropy = 4;
+  configureSurfaceTexture(map);
 
   const normalMap = heightCanvasToNormalTexture(heightCanvas, 3.2, false);
   heightCanvas.width = 0;
   heightCanvas.height = 0;
 
-  const result: WaxSealTextureSet = { map, normalMap };
-  setWaxSealCache(result);
-  return result;
+  return { map, normalMap };
+}
+
+/* --------------------------------------------------------------------------
+   Public PBR Material Texture Accessors (Worker-First + Zero Main-Thread Stall)
+   -------------------------------------------------------------------------- */
+
+export function requestMarbleFromWorker(theme: ThemeMode, priority: JobPriority = 'high'): void {
+  const jobKey = `${theme}:marble`;
+  if (!sanctuaryTextureStore.markInFlight(jobKey)) return;
+
+  const quality = sanctuaryTextureStore.getQuality();
+  const epoch = sanctuaryTextureStore.getBucketEpoch(theme);
+
+  const { promise } = requestWorkerTextures(
+    {
+      type: 'GEN_MARBLE',
+      theme,
+      size: quality.marbleSize,
+      octaves: quality.marbleOctaves,
+    },
+    priority
+  );
+
+  void promise
+    .then((payload) => {
+      if (!sanctuaryTextureStore.isEpochValid(theme, epoch)) {
+        closeTransferredPayload(payload);
+        sanctuaryTextureStore.clearInFlight(jobKey);
+        return;
+      }
+      const mapItem = payload.map;
+      const normalItem = payload.normalMap;
+      const roughItem = payload.roughnessMap;
+      if (!mapItem || !normalItem || !roughItem) {
+        closeTransferredPayload(payload);
+        throw new Error('Incomplete marble payload');
+      }
+
+      const set: MarbleTextureSet = {
+        map: transferredMapToTexture(mapItem, { srgb: true, repeat: true }),
+        normalMap: transferredMapToTexture(normalItem, { repeat: true }),
+        roughnessMap: transferredMapToTexture(roughItem, { repeat: true }),
+      };
+      sanctuaryTextureStore.setMarble(theme, set);
+      sanctuaryTextureStore.markJobReady(jobKey);
+    })
+    .catch((err: unknown) => {
+      sanctuaryTextureStore.clearInFlight(jobKey);
+      if (err instanceof Error && err.message === 'Cancelled') return;
+      if (!sanctuaryTextureStore.isEpochValid(theme, epoch)) return;
+      sanctuaryTextureStore.setMarble(theme, buildMarbleFallbackOnMainThread(theme));
+      sanctuaryTextureStore.markJobReady(jobKey);
+    });
+}
+
+export function createMarbleSurfaceTextures(theme: ThemeMode): MarbleTextureSet {
+  const existing = sanctuaryTextureStore.getMarble(theme);
+  if (existing) {
+    if (!sanctuaryTextureStore.isJobReady(`${theme}:marble`)) {
+      requestMarbleFromWorker(theme, 'high');
+    }
+    return existing;
+  }
+
+  const isDark = theme === 'dark';
+  const placeholder: MarbleTextureSet = {
+    map: createSolidPlaceholderTexture(isDark ? 26 : 241, isDark ? 37 : 233, isDark ? 64 : 214, {
+      srgb: true,
+      repeat: true,
+    }),
+    normalMap: createSolidPlaceholderTexture(128, 128, 255, { repeat: true }),
+    roughnessMap: createSolidPlaceholderTexture(88, 88, 88, { repeat: true }),
+  };
+  sanctuaryTextureStore.setMarble(theme, placeholder);
+  requestMarbleFromWorker(theme, 'high');
+  return placeholder;
+}
+
+export function createBrushedBronzeTextures(): BronzeTextureSet {
+  const existing = sanctuaryTextureStore.getBronze();
+  if (existing) return existing;
+
+  const placeholder: BronzeTextureSet = {
+    bumpMap: createSolidPlaceholderTexture(122, 122, 122, { repeat: true }),
+    roughnessMap: createSolidPlaceholderTexture(96, 96, 96, { repeat: true }),
+  };
+  sanctuaryTextureStore.setBronze(placeholder);
+
+  const jobKey = 'shared:bronze';
+  if (sanctuaryTextureStore.markInFlight(jobKey)) {
+    const quality = sanctuaryTextureStore.getQuality();
+    const epoch = sanctuaryTextureStore.getBucketEpoch('shared');
+
+    const { promise } = requestWorkerTextures(
+      {
+        type: 'GEN_BRONZE',
+        size: quality.bronzeSize,
+        octaves: quality.bronzeOctaves,
+      },
+      'high'
+    );
+
+    void promise
+      .then((payload) => {
+        if (!sanctuaryTextureStore.isEpochValid('shared', epoch)) {
+          closeTransferredPayload(payload);
+          sanctuaryTextureStore.clearInFlight(jobKey);
+          return;
+        }
+        const bumpItem = payload.bumpMap;
+        const roughItem = payload.roughnessMap;
+        if (!bumpItem || !roughItem) {
+          closeTransferredPayload(payload);
+          throw new Error('Incomplete bronze payload');
+        }
+        sanctuaryTextureStore.setBronze({
+          bumpMap: transferredMapToTexture(bumpItem, { repeat: true }),
+          roughnessMap: transferredMapToTexture(roughItem, { repeat: true }),
+        });
+        sanctuaryTextureStore.markJobReady(jobKey);
+      })
+      .catch((err: unknown) => {
+        sanctuaryTextureStore.clearInFlight(jobKey);
+        if (err instanceof Error && err.message === 'Cancelled') return;
+        if (!sanctuaryTextureStore.isEpochValid('shared', epoch)) return;
+        sanctuaryTextureStore.setBronze(buildBronzeFallbackOnMainThread());
+        sanctuaryTextureStore.markJobReady(jobKey);
+      });
+  }
+
+  return placeholder;
+}
+
+export function createWaxSealTextures(fontsReady = true): WaxSealTextureSet {
+  const existing = sanctuaryTextureStore.getWaxSeal();
+  if (existing && sanctuaryTextureStore.isJobReady('shared:waxSeal')) {
+    return existing;
+  }
+
+  let current = existing;
+  if (!current) {
+    current = {
+      map: createSolidPlaceholderTexture(152, 42, 44, { srgb: true }),
+      normalMap: createSolidPlaceholderTexture(128, 128, 255),
+    };
+    sanctuaryTextureStore.setWaxSeal(current);
+  }
+
+  const jobKey = 'shared:waxSeal';
+  if (sanctuaryTextureStore.markInFlight(jobKey)) {
+    const quality = sanctuaryTextureStore.getQuality();
+    const epoch = sanctuaryTextureStore.getBucketEpoch('shared');
+
+    const { promise } = requestWorkerTextures(
+      {
+        type: 'GEN_WAX_SEAL',
+        size: quality.waxSealSize,
+      },
+      'high'
+    );
+
+    void promise
+      .then((payload) => {
+        if (!sanctuaryTextureStore.isEpochValid('shared', epoch)) {
+          closeTransferredPayload(payload);
+          sanctuaryTextureStore.clearInFlight(jobKey);
+          return;
+        }
+        const mapItem = payload.map;
+        const normalItem = payload.normalMap;
+        if (!mapItem || !normalItem) {
+          closeTransferredPayload(payload);
+          throw new Error('Incomplete wax seal payload');
+        }
+        sanctuaryTextureStore.setWaxSeal({
+          map: transferredMapToTexture(mapItem, { srgb: true }),
+          normalMap: transferredMapToTexture(normalItem),
+        });
+        sanctuaryTextureStore.markJobReady(jobKey);
+      })
+      .catch((err: unknown) => {
+        sanctuaryTextureStore.clearInFlight(jobKey);
+        if (err instanceof Error && err.message === 'Cancelled') return;
+        if (!sanctuaryTextureStore.isEpochValid('shared', epoch)) return;
+        if (!fontsReady) return;
+        sanctuaryTextureStore.setWaxSeal(buildWaxSealFallbackOnMainThread());
+        sanctuaryTextureStore.markJobReady(jobKey);
+      });
+  }
+
+  return current;
 }

@@ -1,36 +1,45 @@
-import type { CanvasTexture } from 'three';
-import type { TesseraSkill } from '../data/tesseraeData';
+import type { CanvasTexture, Texture } from 'three';
+import {
+  DEFAULT_TEXTURE_QUALITY,
+  LAYER_COLORS,
+  type TextureTierQuality,
+} from './palette';
 
-export const LAYER_COLORS: Record<TesseraSkill['layer'], string> = {
-  L1: '#E4C774', // Soft Honey Gold
-  L2: '#C85254', // Muted Wax Crimson
-  L3: '#68AFD2', // Soft Liturgical Sapphire
-  L7: '#55AE7B', // Verdigris Sage
-};
+export { DEFAULT_TEXTURE_QUALITY, LAYER_COLORS, type TextureTierQuality };
 
 export interface MarbleTextureSet {
-  map: CanvasTexture;
-  normalMap: CanvasTexture;
-  roughnessMap: CanvasTexture;
+  map: Texture;
+  normalMap: Texture;
+  roughnessMap: Texture;
 }
 
 export interface BronzeTextureSet {
-  bumpMap: CanvasTexture;
-  roughnessMap: CanvasTexture;
+  bumpMap: Texture;
+  roughnessMap: Texture;
 }
 
 export interface KeyTesseraTextureSet {
-  map: CanvasTexture;
-  normalMap: CanvasTexture;
-  roughnessMap: CanvasTexture;
+  map: Texture;
+  normalMap: Texture | null;
+  roughnessMap: Texture;
 }
 
 export interface PlateTextureSet {
-  map: CanvasTexture;
-  bumpMap: CanvasTexture;
+  map: Texture;
+  bumpMap: Texture;
+}
+
+export interface PersistentCounterPlateEntry {
+  set: PlateTextureSet;
+  colorCanvas: HTMLCanvasElement;
+  bumpCanvas: HTMLCanvasElement;
+  lastCount: number;
+  lastFontsReady: boolean;
+  mapTex: CanvasTexture;
+  bumpTex: CanvasTexture;
 }
 
 export interface WaxSealTextureSet {
-  map: CanvasTexture;
-  normalMap: CanvasTexture;
+  map: Texture;
+  normalMap: Texture;
 }

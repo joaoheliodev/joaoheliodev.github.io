@@ -15,21 +15,53 @@ import { MOTE_COUNT, WISP_COUNT } from '../constants';
 import { buildMoteGeometry } from '../geometries/architectureGeometries';
 import { SCRATCH_COLOR, SCRATCH_OBJ } from '../lib/scratch';
 import { createMoteSeeds, createWispSeeds } from '../lib/seeds';
-import type { SanctuaryMetrics } from '../types';
+import type { SanctuaryMetrics, WispSeed } from '../types';
 
 // Isolated dummy Object3D for IncenseSmokeField (R1-15: prevents anisotropic wisp scale
 // from polluting shared SCRATCH_OBJ used across static InstancedMesh setups)
 const WISP_DUMMY = new Object3D();
+
+function updateWispMatrices(
+  mesh: InstancedMesh,
+  seeds: WispSeed[],
+  activeCount: number,
+  t: number
+): void {
+  const limit = Math.min(WISP_COUNT, Math.max(0, activeCount));
+  for (let i = 0; i < limit; i++) {
+    const s = seeds[i];
+    if (!s) continue;
+    const cycle = (t * s.speed + s.phase) % 1;
+    const baseX = s.candleSign * 2.64;
+    const baseY = 0.43;
+    const baseZ = -1.94;
+
+    const rise = cycle * 1.35;
+    const curlX = Math.sin(cycle * 5.2 + s.phase) * s.swayAmp * (0.4 + cycle * 1.4);
+    const curlZ = Math.cos(cycle * 4.1 + s.phase * 1.3) * s.swayAmp * 0.8;
+    const fadeEnvelope = Math.sin(cycle * Math.PI);
+    const wScale = s.scaleBase * (0.65 + cycle * 1.25) * Math.max(0.01, fadeEnvelope);
+
+    WISP_DUMMY.position.set(baseX + curlX, baseY + rise, baseZ + curlZ);
+    WISP_DUMMY.rotation.set(0, -0.52, Math.sin(t * s.swayFreq + s.phase) * 0.18);
+    WISP_DUMMY.scale.set(wScale, wScale * 1.45, wScale);
+    WISP_DUMMY.updateMatrix();
+    mesh.setMatrixAt(i, WISP_DUMMY.matrix);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+}
 
 /* --------------------------------------------------------------------------
    1. Single-Draw-Call InstancedMesh Parchment Slips & Gold Incense Motes
    -------------------------------------------------------------------------- */
 export function DistantMoteField({
   theme,
+  moteCount,
   metricsRef,
   reducedMotionRef,
 }: {
   theme: ThemeMode;
+  moteCount: number;
   metricsRef: RefObject<SanctuaryMetrics>;
   reducedMotionRef: RefObject<boolean>;
 }) {
@@ -51,6 +83,12 @@ export function DistantMoteField({
 
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);
+
+  useEffect(() => {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    mesh.count = Math.min(MOTE_COUNT, Math.max(0, moteCount));
+  }, [moteCount]);
 
   useEffect(() => {
     material.opacity = theme === 'dark' ? 0.24 : 0.2;
@@ -76,7 +114,7 @@ export function DistantMoteField({
 
   useFrame((state, delta) => {
     const mesh = meshRef.current;
-    if (!mesh || reducedMotionRef.current) return;
+    if (!mesh || mesh.count === 0 || reducedMotionRef.current) return;
     const dt = Math.min(delta, 0.1);
     const scrollProg = window.scrollY / metricsRef.current.maxScroll;
     mesh.rotation.y = MathUtils.damp(
@@ -95,15 +133,19 @@ export function DistantMoteField({
 
 /* --------------------------------------------------------------------------
    1b. Single-Draw-Call Rising Candle Incense Wisps Above Both Votive Chalices
+       (O2-02: Computes static t=1.2 pose ONCE under reducedMotion, 0 uploads/frame)
    -------------------------------------------------------------------------- */
 export function IncenseSmokeField({
   theme,
+  wispCount,
   reducedMotionRef,
 }: {
   theme: ThemeMode;
+  wispCount: number;
   reducedMotionRef: RefObject<boolean>;
 }) {
   const meshRef = useRef<InstancedMesh>(null);
+  const staticPoseAppliedRef = useRef(false);
   const wispTex = useMemo(() => createIncenseWispTexture(), []);
   const geometry = useMemo(() => new PlaneGeometry(1, 1.8), []);
   const material = useMemo(
@@ -126,33 +168,36 @@ export function IncenseSmokeField({
     material.opacity = theme === 'dark' ? 0.14 : 0.085;
   }, [material, theme]);
 
-  useFrame((state) => {
+  useEffect(() => {
     const mesh = meshRef.current;
     if (!mesh) return;
-    const t = reducedMotionRef.current ? 1.2 : state.clock.elapsedTime;
-
-    for (let i = 0; i < WISP_COUNT; i++) {
-      const s = seeds[i];
-      if (!s) continue;
-      const cycle = (t * s.speed + s.phase) % 1;
-      const baseX = s.candleSign * 2.64;
-      const baseY = 0.43;
-      const baseZ = -1.94;
-
-      const rise = cycle * 1.35;
-      const curlX = Math.sin(cycle * 5.2 + s.phase) * s.swayAmp * (0.4 + cycle * 1.4);
-      const curlZ = Math.cos(cycle * 4.1 + s.phase * 1.3) * s.swayAmp * 0.8;
-      const fadeEnvelope = Math.sin(cycle * Math.PI);
-      const wScale = s.scaleBase * (0.65 + cycle * 1.25) * Math.max(0.01, fadeEnvelope);
-
-      WISP_DUMMY.position.set(baseX + curlX, baseY + rise, baseZ + curlZ);
-      WISP_DUMMY.rotation.set(0, -0.52, Math.sin(t * s.swayFreq + s.phase) * 0.18);
-      WISP_DUMMY.scale.set(wScale, wScale * 1.45, wScale);
-      WISP_DUMMY.updateMatrix();
-      mesh.setMatrixAt(i, WISP_DUMMY.matrix);
+    const clamped = Math.min(WISP_COUNT, Math.max(0, wispCount));
+    mesh.count = clamped;
+    staticPoseAppliedRef.current = false;
+    if (clamped > 0 && reducedMotionRef.current) {
+      updateWispMatrices(mesh, seeds, clamped, 1.2);
+      staticPoseAppliedRef.current = true;
     }
-    mesh.instanceMatrix.needsUpdate = true;
+  }, [reducedMotionRef, seeds, wispCount]);
+
+  useFrame((state) => {
+    const mesh = meshRef.current;
+    if (!mesh || mesh.count === 0) return;
+
+    if (reducedMotionRef.current) {
+      if (staticPoseAppliedRef.current) return;
+      updateWispMatrices(mesh, seeds, mesh.count, 1.2);
+      staticPoseAppliedRef.current = true;
+      return;
+    }
+
+    staticPoseAppliedRef.current = false;
+    updateWispMatrices(mesh, seeds, mesh.count, state.clock.elapsedTime);
   });
+
+  if (wispCount <= 0) {
+    return null;
+  }
 
   return (
     <instancedMesh ref={meshRef} args={[geometry, material, WISP_COUNT]} frustumCulled={false} />

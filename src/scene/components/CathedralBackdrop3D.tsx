@@ -8,9 +8,9 @@ import {
   MathUtils,
   NormalBlending,
   TorusGeometry,
-  type CanvasTexture,
   type Group,
   type InstancedMesh,
+  type Texture,
 } from 'three';
 import type { ThemeMode } from '../../data/codexData';
 import {
@@ -24,6 +24,7 @@ import {
   APSE_CENTER,
   APSE_RADIUS,
   ARCH_COUNT,
+  ARCH_RADIUS,
   COL_ANGLES_DEG,
   COL_COUNT,
   COL_SHAFT_H,
@@ -47,9 +48,13 @@ import type { SanctuaryMetrics } from '../types';
 
 /* --------------------------------------------------------------------------
    2. Instanced Classical Fluted Roman Apse, Opus Sectile Floor & Rosa Vitrea
+      (O2-08: 7 Roman arches + 7 inner friezes instanced; frustum culling enabled)
    -------------------------------------------------------------------------- */
 export function CathedralBackdrop3D({
   theme,
+  textureVersion: _textureVersion,
+  columnRadialSegs,
+  columnHeightSegs,
   marbleTextures,
   bronzeTextures,
   candleHaloTex,
@@ -57,9 +62,12 @@ export function CathedralBackdrop3D({
   reducedMotionRef,
 }: {
   theme: ThemeMode;
+  textureVersion: number;
+  columnRadialSegs: 40 | 60;
+  columnHeightSegs: 4 | 6;
   marbleTextures: MarbleTextureSet;
   bronzeTextures: BronzeTextureSet;
-  candleHaloTex: CanvasTexture;
+  candleHaloTex: Texture;
   metricsRef: RefObject<SanctuaryMetrics>;
   reducedMotionRef: RefObject<boolean>;
 }) {
@@ -68,7 +76,7 @@ export function CathedralBackdrop3D({
   const lanternLRef = useRef<Group>(null);
   const lanternRRef = useRef<Group>(null);
 
-  // Instanced column & arch mesh refs (slashing ~68 individual draw calls down to 10!)
+  // 12 static InstancedMesh refs (columns, ribs, rosettes, keystones + 2 arch sets)
   const plinthInstRef = useRef<InstancedMesh>(null);
   const baseInstRef = useRef<InstancedMesh>(null);
   const shaftInstRef = useRef<InstancedMesh>(null);
@@ -79,14 +87,19 @@ export function CathedralBackdrop3D({
   const rosetteStoneInstRef = useRef<InstancedMesh>(null);
   const rosetteBronzeInstRef = useRef<InstancedMesh>(null);
   const keystoneInstRef = useRef<InstancedMesh>(null);
+  const archOuterInstRef = useRef<InstancedMesh>(null);
+  const archInnerInstRef = useRef<InstancedMesh>(null);
 
-  const roseTex = useMemo(() => createSoftRoseWindowTexture(theme), [theme]);
-  const shaftTex = useMemo(() => createLightShaftTexture(theme), [theme]);
-  const floorTex = useMemo(() => createBasilicaFloorTexture(theme), [theme]);
+  const roseTex = createSoftRoseWindowTexture(theme);
+  const shaftTex = createLightShaftTexture(theme);
+  const floorTex = createBasilicaFloorTexture(theme);
 
   const plinthGeo = useMemo(() => new BoxGeometry(0.96, 0.24, 0.96), []);
   const atticBaseGeo = useMemo(() => buildAtticBaseGeometry(), []);
-  const flutedColGeo = useMemo(() => buildFlutedColumnGeometry(COL_SHAFT_H), []);
+  const flutedColGeo = useMemo(
+    () => buildFlutedColumnGeometry(COL_SHAFT_H, columnRadialSegs, columnHeightSegs),
+    [columnRadialSegs, columnHeightSegs]
+  );
   const astragalGeo = useMemo(() => new TorusGeometry(0.34, 0.045, 8, 22), []);
   const capitalGeo = useMemo(() => buildCompositeCapitalGeometry(), []);
   const abacusGeo = useMemo(() => new BoxGeometry(0.94, 0.14, 0.94), []);
@@ -94,12 +107,18 @@ export function CathedralBackdrop3D({
   const rosetteStoneGeo = useMemo(() => new CylinderGeometry(0.24, 0.24, 0.14, 20), []);
   const rosetteBronzeGeo = useMemo(() => new CylinderGeometry(0.14, 0.15, 0.19, 16), []);
   const keystoneGeo = useMemo(() => new BoxGeometry(0.21, 0.34, 0.38), []);
+  const archOuterGeo = useMemo(() => new TorusGeometry(ARCH_RADIUS, 0.17, 12, 26, Math.PI), []);
+  const archInnerGeo = useMemo(
+    () => new TorusGeometry(ARCH_RADIUS - 0.16, 0.06, 8, 22, Math.PI),
+    []
+  );
+
+  useEffect(() => () => flutedColGeo.dispose(), [flutedColGeo]);
 
   useEffect(
     () => () => {
       plinthGeo.dispose();
       atticBaseGeo.dispose();
-      flutedColGeo.dispose();
       astragalGeo.dispose();
       capitalGeo.dispose();
       abacusGeo.dispose();
@@ -107,11 +126,12 @@ export function CathedralBackdrop3D({
       rosetteStoneGeo.dispose();
       rosetteBronzeGeo.dispose();
       keystoneGeo.dispose();
+      archOuterGeo.dispose();
+      archInnerGeo.dispose();
     },
     [
       plinthGeo,
       atticBaseGeo,
-      flutedColGeo,
       astragalGeo,
       capitalGeo,
       abacusGeo,
@@ -119,6 +139,8 @@ export function CathedralBackdrop3D({
       rosetteStoneGeo,
       rosetteBronzeGeo,
       keystoneGeo,
+      archOuterGeo,
+      archInnerGeo,
     ]
   );
 
@@ -153,45 +175,38 @@ export function CathedralBackdrop3D({
     return items;
   }, [columns]);
 
-  // Populate static column & arch InstancedMesh matrices once
+  // Populate static column & arch InstancedMesh matrices + computeBoundingSphere()
   useEffect(() => {
     let rIdx = 0;
     columns.forEach((col, i) => {
-      // Plinth
       SCRATCH_OBJ.position.set(col.x, COL_Y_BASE + 0.12, col.z);
       SCRATCH_OBJ.rotation.set(0, 0, 0);
       SCRATCH_OBJ.scale.setScalar(1);
       SCRATCH_OBJ.updateMatrix();
       plinthInstRef.current?.setMatrixAt(i, SCRATCH_OBJ.matrix);
 
-      // Attic base
       SCRATCH_OBJ.position.set(col.x, COL_Y_BASE + 0.16, col.z);
       SCRATCH_OBJ.updateMatrix();
       baseInstRef.current?.setMatrixAt(i, SCRATCH_OBJ.matrix);
 
-      // Fluted shaft
       SCRATCH_OBJ.position.set(col.x, COL_Y_BASE + COL_SHAFT_H * 0.5, col.z);
       SCRATCH_OBJ.updateMatrix();
       shaftInstRef.current?.setMatrixAt(i, SCRATCH_OBJ.matrix);
 
-      // Bronze astragal collar
       SCRATCH_OBJ.position.set(col.x, COL_Y_CAP - 0.14, col.z);
       SCRATCH_OBJ.rotation.set(Math.PI / 2, 0, 0);
       SCRATCH_OBJ.updateMatrix();
       astragalInstRef.current?.setMatrixAt(i, SCRATCH_OBJ.matrix);
 
-      // Composite capital
       SCRATCH_OBJ.position.set(col.x, COL_Y_CAP, col.z);
       SCRATCH_OBJ.rotation.set(0, 0, 0);
       SCRATCH_OBJ.updateMatrix();
       capitalInstRef.current?.setMatrixAt(i, SCRATCH_OBJ.matrix);
 
-      // Abacus slab
       SCRATCH_OBJ.position.set(col.x, COL_Y_CAP + 0.25, col.z);
       SCRATCH_OBJ.updateMatrix();
       abacusInstRef.current?.setMatrixAt(i, SCRATCH_OBJ.matrix);
 
-      // Radial vault rib: parent [col.x, COL_Y_CAP + 1.85, col.z] rotY -col.theta, child [-3.2, 0, 0]
       SCRATCH_PARENT.position.set(col.x, COL_Y_CAP + 1.85, col.z);
       SCRATCH_PARENT.rotation.set(0, -col.theta, 0);
       SCRATCH_PARENT.scale.setScalar(1);
@@ -205,7 +220,6 @@ export function CathedralBackdrop3D({
       SCRATCH_MAT4.multiplyMatrices(SCRATCH_PARENT.matrix, SCRATCH_CHILD.matrix);
       ribInstRef.current?.setMatrixAt(i, SCRATCH_MAT4);
 
-      // Interior spandrel rosette medallions
       if (i > 0 && i < columns.length - 1) {
         SCRATCH_OBJ.position.set(col.x, COL_Y_CAP + 1.08, col.z);
         SCRATCH_OBJ.rotation.set(0, -col.theta, Math.PI / 2);
@@ -218,6 +232,13 @@ export function CathedralBackdrop3D({
     });
 
     arches.forEach((arch, idx) => {
+      SCRATCH_OBJ.position.set(arch.mx, COL_Y_CAP + 0.3, arch.mz);
+      SCRATCH_OBJ.rotation.set(0, arch.rotY, 0);
+      SCRATCH_OBJ.scale.setScalar(1);
+      SCRATCH_OBJ.updateMatrix();
+      archOuterInstRef.current?.setMatrixAt(idx, SCRATCH_OBJ.matrix);
+      archInnerInstRef.current?.setMatrixAt(idx, SCRATCH_OBJ.matrix);
+
       SCRATCH_PARENT.position.set(arch.mx, COL_Y_CAP + 0.3, arch.mz);
       SCRATCH_PARENT.rotation.set(0, arch.rotY, 0);
       SCRATCH_PARENT.scale.setScalar(1);
@@ -243,10 +264,15 @@ export function CathedralBackdrop3D({
       rosetteStoneInstRef,
       rosetteBronzeInstRef,
       keystoneInstRef,
+      archOuterInstRef,
+      archInnerInstRef,
     ].forEach((ref) => {
-      if (ref.current) ref.current.instanceMatrix.needsUpdate = true;
+      if (ref.current) {
+        ref.current.instanceMatrix.needsUpdate = true;
+        ref.current.computeBoundingSphere();
+      }
     });
-  }, [arches, columns]);
+  }, [arches, columns, flutedColGeo]);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.1);
@@ -358,11 +384,7 @@ export function CathedralBackdrop3D({
       </mesh>
 
       {/* Instanced 8 Classical Fluted Roman Columns, Capitals, Vault Ribs & Spandrel Rosettes */}
-      <instancedMesh
-        ref={plinthInstRef}
-        args={[plinthGeo, undefined, COL_COUNT]}
-        frustumCulled={false}
-      >
+      <instancedMesh ref={plinthInstRef} args={[plinthGeo, undefined, COL_COUNT]}>
         <meshStandardMaterial
           map={marbleTextures.map}
           normalMap={marbleTextures.normalMap}
@@ -373,11 +395,7 @@ export function CathedralBackdrop3D({
         />
       </instancedMesh>
 
-      <instancedMesh
-        ref={baseInstRef}
-        args={[atticBaseGeo, undefined, COL_COUNT]}
-        frustumCulled={false}
-      >
+      <instancedMesh ref={baseInstRef} args={[atticBaseGeo, undefined, COL_COUNT]}>
         <meshStandardMaterial
           map={marbleTextures.map}
           normalMap={marbleTextures.normalMap}
@@ -389,11 +407,7 @@ export function CathedralBackdrop3D({
         />
       </instancedMesh>
 
-      <instancedMesh
-        ref={shaftInstRef}
-        args={[flutedColGeo, undefined, COL_COUNT]}
-        frustumCulled={false}
-      >
+      <instancedMesh ref={shaftInstRef} args={[flutedColGeo, undefined, COL_COUNT]}>
         <meshStandardMaterial
           map={marbleTextures.map}
           normalMap={marbleTextures.normalMap}
@@ -405,11 +419,7 @@ export function CathedralBackdrop3D({
         />
       </instancedMesh>
 
-      <instancedMesh
-        ref={astragalInstRef}
-        args={[astragalGeo, undefined, COL_COUNT]}
-        frustumCulled={false}
-      >
+      <instancedMesh ref={astragalInstRef} args={[astragalGeo, undefined, COL_COUNT]}>
         <meshStandardMaterial
           color={goldTrim}
           bumpMap={bronzeTextures.bumpMap}
@@ -420,11 +430,7 @@ export function CathedralBackdrop3D({
         />
       </instancedMesh>
 
-      <instancedMesh
-        ref={capitalInstRef}
-        args={[capitalGeo, undefined, COL_COUNT]}
-        frustumCulled={false}
-      >
+      <instancedMesh ref={capitalInstRef} args={[capitalGeo, undefined, COL_COUNT]}>
         <meshStandardMaterial
           map={marbleTextures.map}
           normalMap={marbleTextures.normalMap}
@@ -436,11 +442,7 @@ export function CathedralBackdrop3D({
         />
       </instancedMesh>
 
-      <instancedMesh
-        ref={abacusInstRef}
-        args={[abacusGeo, undefined, COL_COUNT]}
-        frustumCulled={false}
-      >
+      <instancedMesh ref={abacusInstRef} args={[abacusGeo, undefined, COL_COUNT]}>
         <meshStandardMaterial
           map={marbleTextures.map}
           color={trimStone}
@@ -449,7 +451,7 @@ export function CathedralBackdrop3D({
         />
       </instancedMesh>
 
-      <instancedMesh ref={ribInstRef} args={[ribGeo, undefined, COL_COUNT]} frustumCulled={false}>
+      <instancedMesh ref={ribInstRef} args={[ribGeo, undefined, COL_COUNT]}>
         <meshStandardMaterial
           map={marbleTextures.map}
           normalMap={marbleTextures.normalMap}
@@ -460,11 +462,7 @@ export function CathedralBackdrop3D({
         />
       </instancedMesh>
 
-      <instancedMesh
-        ref={rosetteStoneInstRef}
-        args={[rosetteStoneGeo, undefined, ROSETTE_COUNT]}
-        frustumCulled={false}
-      >
+      <instancedMesh ref={rosetteStoneInstRef} args={[rosetteStoneGeo, undefined, ROSETTE_COUNT]}>
         <meshStandardMaterial
           map={marbleTextures.map}
           normalMap={marbleTextures.normalMap}
@@ -478,7 +476,6 @@ export function CathedralBackdrop3D({
       <instancedMesh
         ref={rosetteBronzeInstRef}
         args={[rosetteBronzeGeo, undefined, ROSETTE_COUNT]}
-        frustumCulled={false}
       >
         <meshStandardMaterial
           color={goldTrim}
@@ -489,12 +486,8 @@ export function CathedralBackdrop3D({
         />
       </instancedMesh>
 
-      {/* Instanced 7 Arch Bronze Keystones */}
-      <instancedMesh
-        ref={keystoneInstRef}
-        args={[keystoneGeo, undefined, ARCH_COUNT]}
-        frustumCulled={false}
-      >
+      {/* Instanced 7 Arch Bronze Keystones + 7 Outer Arches + 7 Inner Arch Friezes */}
+      <instancedMesh ref={keystoneInstRef} args={[keystoneGeo, undefined, ARCH_COUNT]}>
         <meshStandardMaterial
           color={goldTrim}
           bumpMap={bronzeTextures.bumpMap}
@@ -505,33 +498,34 @@ export function CathedralBackdrop3D({
         />
       </instancedMesh>
 
-      {/* 7 Semicircular Roman Arches + 2 Suspended Votive Lanterns */}
-      {arches.map((arch, idx) => (
-        <group
-          key={`apse-arch-${idx}`}
-          position={[arch.mx, COL_Y_CAP + 0.3, arch.mz]}
-          rotation={[0, arch.rotY, 0]}
-        >
-          <mesh>
-            <torusGeometry args={[arch.radius, 0.17, 12, 26, Math.PI]} />
-            <meshStandardMaterial
-              map={marbleTextures.map}
-              normalMap={marbleTextures.normalMap}
-              normalScale={MARBLE_NORMAL_SCALE}
-              roughnessMap={marbleTextures.roughnessMap}
-              color={stoneCol}
-              roughness={0.64}
-              metalness={0.14}
-            />
-          </mesh>
-          <mesh>
-            <torusGeometry args={[arch.radius - 0.16, 0.06, 8, 22, Math.PI]} />
-            <meshStandardMaterial color={trimStone} roughness={0.72} metalness={0.12} />
-          </mesh>
+      <instancedMesh ref={archOuterInstRef} args={[archOuterGeo, undefined, ARCH_COUNT]}>
+        <meshStandardMaterial
+          map={marbleTextures.map}
+          normalMap={marbleTextures.normalMap}
+          normalScale={MARBLE_NORMAL_SCALE}
+          roughnessMap={marbleTextures.roughnessMap}
+          color={stoneCol}
+          roughness={0.64}
+          metalness={0.14}
+        />
+      </instancedMesh>
 
-          {(idx === 1 || idx === 5) && (
+      <instancedMesh ref={archInnerInstRef} args={[archInnerGeo, undefined, ARCH_COUNT]}>
+        <meshStandardMaterial color={trimStone} roughness={0.72} metalness={0.12} />
+      </instancedMesh>
+
+      {/* 2 Suspended Votive Lanterns Beneath Arches #1 and #5 */}
+      {[1, 5].map((archIdx) => {
+        const arch = arches[archIdx];
+        if (!arch) return null;
+        return (
+          <group
+            key={`apse-lantern-${archIdx}`}
+            position={[arch.mx, COL_Y_CAP + 0.3, arch.mz]}
+            rotation={[0, arch.rotY, 0]}
+          >
             <group
-              ref={idx === 1 ? lanternLRef : lanternRRef}
+              ref={archIdx === 1 ? lanternLRef : lanternRRef}
               position={[0, arch.radius - 0.08, 0]}
             >
               <mesh position={[0, -0.675, 0]}>
@@ -568,9 +562,9 @@ export function CathedralBackdrop3D({
                 />
               </sprite>
             </group>
-          )}
-        </group>
-      ))}
+          </group>
+        );
+      })}
 
       {/* Distant Mist-Veiled Cathedral Rose Window (Rosa Vitrea) + Volumetric Light Shafts */}
       <group position={[7.8, -3.2, -7.8]} rotation={[0, -Math.PI / 4, 0]}>

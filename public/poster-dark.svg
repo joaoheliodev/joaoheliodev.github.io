@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="bgVigilia" cx="68%" cy="46%" r="68%">
+      <stop offset="0%" stop-color="#1A243D" />
+      <stop offset="52%" stop-color="#131B2E" />
+      <stop offset="100%" stop-color="#111727" />
+    </radialGradient>
+    <radialGradient id="roseBloom" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E4C774" stop-opacity="0.26" />
+      <stop offset="48%" stop-color="#4E88B8" stop-opacity="0.16" />
+      <stop offset="82%" stop-color="#9A3D43" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#111727" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="altarHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E4C774" stop-opacity="0.18" />
+      <stop offset="55%" stop-color="#C8A446" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#111727" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="candleGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFE8B0" stop-opacity="0.65" />
+      <stop offset="42%" stop-color="#FFB85C" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#FFB85C" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="shaftBeam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE1A4" stop-opacity="0" />
+      <stop offset="22%" stop-color="#FFE1A4" stop-opacity="0.09" />
+      <stop offset="78%" stop-color="#E4C774" stop-opacity="0.03" />
+      <stop offset="100%" stop-color="#E4C774" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="marbleTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#223055" />
+      <stop offset="55%" stop-color="#1A2542" />
+      <stop offset="100%" stop-color="#141D35" />
+    </linearGradient>
+    <linearGradient id="marbleSide" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#19233E" />
+      <stop offset="100%" stop-color="#0F1526" />
+    </linearGradient>
+    <linearGradient id="goldEdge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9B7A2C" />
+      <stop offset="50%" stop-color="#E4C774" />
+      <stop offset="100%" stop-color="#A88432" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1440" height="900" fill="url(#bgVigilia)" />
+
+  <!-- Distant Cathedral Rose Window (Rosa Vitrea) & Soft Light Shafts -->
+  <g transform="translate(1155, 205)">
+    <circle r="168" fill="url(#roseBloom)" />
+    <circle r="112" fill="none" stroke="#E4C774" stroke-opacity="0.2" stroke-width="1.5" />
+    <circle r="76" fill="none" stroke="#68AFD2" stroke-opacity="0.18" stroke-width="1" />
+    <circle r="34" fill="none" stroke="#E4C774" stroke-opacity="0.28" stroke-width="1.2" />
+    <g stroke="#E4C774" stroke-opacity="0.14" stroke-width="1">
+      <line x1="-112" y1="0" x2="112" y2="0" />
+      <line x1="0" y1="-112" x2="0" y2="112" />
+      <line x1="-79" y1="-79" x2="79" y2="79" />
+      <line x1="-79" y1="79" x2="79" y2="-79" />
+    </g>
+    <polygon points="-58,30 14,30 -110,360 -195,360" fill="url(#shaftBeam)" />
+    <polygon points="18,40 88,40 -22,380 -105,380" fill="url(#shaftBeam)" />
+  </g>
+
+  <!-- Classical Roman Apse Arches & Fluted Columns Silhouette -->
+  <g opacity="0.38" stroke="#C8A446" stroke-opacity="0.26" fill="none">
+    <path d="M650,470 L650,250 A48,48 0 0,1 746,250 L746,470" stroke-width="1.2" />
+    <path d="M746,455 L746,225 A52,52 0 0,1 850,225 L850,455" stroke-width="1.3" />
+    <path d="M850,448 L850,212 A56,56 0 0,1 962,212 L962,448" stroke-width="1.4" />
+    <path d="M962,455 L962,225 A52,52 0 0,1 1066,225 L1066,455" stroke-width="1.3" />
+    <path d="M1066,470 L1066,250 A48,48 0 0,1 1162,250 L1162,470" stroke-width="1.2" />
+  </g>
+
+  <!-- Isometric Sanctuary Astrolabe Floor & Tabula Romana Marble Altar -->
+  <g transform="translate(955, 545)">
+    <ellipse cx="0" cy="36" rx="340" ry="176" fill="url(#altarHalo)" />
+    <ellipse cx="0" cy="36" rx="292" ry="144" fill="none" stroke="#E4C774" stroke-opacity="0.18" stroke-width="1.2" />
+    <ellipse cx="0" cy="36" rx="218" ry="108" fill="none" stroke="#E4C774" stroke-opacity="0.14" stroke-dasharray="4 8" stroke-width="1" />
+
+    <!-- Lower & Upper Isometric Marble Plinth -->
+    <polygon points="0,-118 228,-14 0,94 -228,-14" fill="url(#marbleTop)" stroke="#E4C774" stroke-opacity="0.34" stroke-width="1.3" />
+    <polygon points="-228,-14 0,94 0,124 -228,16" fill="url(#marbleSide)" stroke="#C8A446" stroke-opacity="0.24" stroke-width="1" />
+    <polygon points="228,-14 0,94 0,124 228,16" fill="#10172B" stroke="#C8A446" stroke-opacity="0.22" stroke-width="1" />
+    <polyline points="-228,2 0,110 228,2" fill="none" stroke="url(#goldEdge)" stroke-opacity="0.65" stroke-width="2.2" />
+
+    <!-- 3x4 Carved Tessera Key Grid Silhouette -->
+    <g stroke="#E4C774" stroke-opacity="0.32" stroke-width="1" fill="#182340" fill-opacity="0.82">
+      <polygon points="0,-88 36,-71 0,-54 -36,-71" />
+      <polygon points="48,-65 84,-48 48,-31 12,-48" />
+      <polygon points="96,-42 132,-25 96,-8 60,-25" />
+      <polygon points="-48,-65 -12,-48 -48,-31 -84,-48" />
+      <polygon points="0,-42 36,-25 0,-8 -36,-25" />
+      <polygon points="48,-19 84,-2 48,15 12,-2" />
+      <polygon points="96,4 132,21 96,38 60,21" />
+      <polygon points="-96,-42 -60,-25 -96,-8 -132,-25" />
+      <polygon points="-48,-19 -12,-2 -48,15 -84,-2" />
+      <polygon points="0,4 36,21 0,38 -36,21" />
+      <polygon points="48,27 84,44 48,61 12,44" />
+      <polygon points="-96,4 -60,21 -96,38 -132,21" />
+    </g>
+
+    <!-- Crimson Sealing Wax Accent & Votive Candle Halos -->
+    <ellipse cx="-126" cy="18" rx="14" ry="8" fill="#9E2D2F" stroke="#DF7576" stroke-opacity="0.45" stroke-width="0.9" />
+    <g transform="translate(-172, -62)">
+      <rect x="-4" y="-22" width="8" height="22" rx="2" fill="#E8D8B9" opacity="0.8" />
+      <circle cx="0" cy="-28" r="26" fill="url(#candleGlow)" />
+      <ellipse cx="0" cy="-27" rx="3" ry="6" fill="#FFF4D2" />
+    </g>
+    <g transform="translate(152, -74)">
+      <rect x="-4" y="-22" width="8" height="22" rx="2" fill="#E8D8B9" opacity="0.8" />
+      <circle cx="0" cy="-28" r="26" fill="url(#candleGlow)" />
+      <ellipse cx="0" cy="-27" rx="3" ry="6" fill="#FFF4D2" />
+    </g>
+  </g>
+</svg>

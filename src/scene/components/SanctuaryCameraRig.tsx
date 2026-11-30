@@ -2,7 +2,7 @@ import { useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils } from 'three';
 import { SCRATCH_LOOKAT } from '../lib/scratch';
-import type { SanctuaryMetrics } from '../types';
+import type { DampResidualTracker, SanctuaryMetrics } from '../types';
 
 /* --------------------------------------------------------------------------
    0b. Smooth Frame-Rate-Independent Isometric Camera Glide (Zero React State)
@@ -11,10 +11,12 @@ export function SanctuaryCameraRig({
   metricsRef,
   pointerRef,
   reducedMotionRef,
+  residualRef,
 }: {
   metricsRef: RefObject<SanctuaryMetrics>;
   pointerRef: RefObject<{ x: number; y: number }>;
   reducedMotionRef: RefObject<boolean>;
+  residualRef: RefObject<DampResidualTracker>;
 }) {
   const lookYRef = useRef(0.15);
 
@@ -46,8 +48,10 @@ export function SanctuaryCameraRig({
 
     if (reducedMotionRef.current) {
       state.camera.position.set(targetCamX, targetCamY, targetCamZ);
+      lookYRef.current = targetLookY;
       SCRATCH_LOOKAT.set(0, targetLookY, 0);
       state.camera.lookAt(SCRATCH_LOOKAT);
+      residualRef.current.cameraDelta = 0;
       return;
     }
 
@@ -58,6 +62,12 @@ export function SanctuaryCameraRig({
 
     SCRATCH_LOOKAT.set(0, lookYRef.current, 0);
     state.camera.lookAt(SCRATCH_LOOKAT);
+
+    residualRef.current.cameraDelta =
+      Math.abs(state.camera.position.x - targetCamX) +
+      Math.abs(state.camera.position.y - targetCamY) +
+      Math.abs(state.camera.position.z - targetCamZ) +
+      Math.abs(lookYRef.current - targetLookY);
   });
 
   return null;
