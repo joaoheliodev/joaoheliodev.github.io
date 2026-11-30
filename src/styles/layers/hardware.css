@@ -1,0 +1,193 @@
+/* ==========================================================================
+   Layer: sections (hardware) — Pars I Differential I2C 0x27 & Floorplan
+   ========================================================================== */
+
+.hardware-split {
+  display: grid;
+  grid-template-columns: 1.14fr 0.96fr;
+  gap: 2.35rem;
+  align-items: start;
+}
+
+.i2c-readout-bar {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 0.6rem;
+  margin-bottom: 0.85rem;
+}
+
+.i2c-char-screen {
+  background: var(--surface-inset);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  padding: 0.55rem 0.72rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.i2c-screen-caption {
+  font-size: 0.66rem;
+  color: var(--ink-subtle);
+  margin-bottom: 0.22rem;
+}
+
+.i2c-char-line {
+  font-size: 0.79rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--gold-bright);
+  line-height: 1.35;
+}
+
+[data-theme="light"] .i2c-char-line {
+  color: var(--navy);
+}
+
+.i2c-char-line--sub {
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+}
+
+.i2c-metrics-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.register-cell {
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 0.42rem 0.62rem;
+  min-width: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.register-label {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.register-value {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+:where([data-theme="light"]) .register-value {
+  color: var(--gold);
+}
+
+.register-value--ok {
+  color: var(--ok);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.floorplan-chamber {
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem;
+}
+
+.bays-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.38rem;
+}
+
+.parking-bay {
+  min-width: 0;
+  padding: 0.4rem 0.25rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-mono);
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.parking-bay.is-occupied {
+  background: var(--gold-soft);
+  border-color: var(--gold-bright);
+}
+
+[data-theme="light"] .parking-bay.is-occupied {
+  border-color: var(--gold);
+}
+
+.parking-bay.is-free {
+  background: var(--surface-folio);
+}
+
+.bay-id {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.bay-status {
+  font-family: var(--font-sans);
+  font-size: 0.62rem;
+  color: var(--ink-muted);
+}
+
+.parking-bay.is-occupied .bay-status {
+  color: var(--gold-bright);
+}
+
+[data-theme="light"] .parking-bay.is-occupied .bay-status {
+  color: var(--gold);
+}
+
+.gate-lane {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin: 0.62rem 0;
+  padding: 0.42rem 0;
+  border-top: 1px dashed var(--border);
+  border-bottom: 1px dashed var(--border);
+}
+
+.lane-divider {
+  flex: 1;
+  min-width: 14px;
+  height: 1px;
+  background: var(--border);
+}
+
+.gate-sensor-tag {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--ink-muted);
+  padding: 0.24rem 0.55rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: var(--surface-folio);
+  transition: border-color var(--transition), background-color var(--transition), color var(--transition);
+}
+
+.gate-sensor-tag.is-pulsing {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.gate-sensor-tag.is-warn {
+  border-color: var(--alta);
+  background: var(--alta-soft);
+  color: var(--alta);
+}

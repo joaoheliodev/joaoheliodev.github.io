@@ -1,0 +1,206 @@
+/* ==========================================================================
+   Layer: overrides — Responsive Breakpoints & Motion Preferences
+   ========================================================================== */
+
+@media (max-width: 960px) {
+  .topbar-tabs {
+    display: none;
+  }
+
+  .prologus {
+    min-height: auto;
+    padding: 2rem 0 1.5rem;
+  }
+
+  .prologus-stage-grid,
+  .hardware-split,
+  .forensics-layout,
+  .network-lower-grid,
+  .custody-header-row,
+  .pipeline-strip,
+  .codex-index-entry,
+  .tabula-grid,
+  .colophon-two-col {
+    grid-template-columns: 1fr;
+    gap: 1.4rem;
+  }
+
+  .prologus-copy {
+    background: var(--hud-backdrop);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+  }
+
+  .prologus-canvas-window {
+    min-height: 290px;
+  }
+
+  .colophon {
+    min-height: auto;
+    padding: 3rem 0;
+  }
+
+  .colophon-3d-window {
+    min-height: 220px;
+  }
+
+  .nav-overlay-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .double-page-spread {
+    grid-template-columns: 1fr;
+  }
+
+  .spread-spine {
+    height: 4px;
+    width: 100%;
+    background: linear-gradient(
+      to bottom,
+      var(--spine-edge-mobile),
+      var(--gold),
+      var(--spine-edge-mobile)
+    );
+  }
+}
+
+@media (max-width: 767px) {
+  .tabula-dock-mobile-only {
+    display: block;
+  }
+
+  .plumb-cue {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 0.95rem;
+  }
+
+  .topbar-inner {
+    padding: 0.58rem 0.85rem;
+    gap: 0.4rem;
+  }
+
+  .brand-folio {
+    display: none;
+  }
+
+  .brand-name {
+    font-size: 0.86rem;
+  }
+
+  .topbar-actions {
+    gap: 0.32rem;
+  }
+
+  .chrome-btn,
+  .chrome-menu-toggle {
+    padding: 0.34rem 0.52rem;
+    font-size: 0.7rem;
+  }
+
+  .chrome-btn-label,
+  .menu-word {
+    display: none;
+  }
+
+  .nav-overlay {
+    top: 50px;
+    padding: 1.1rem 0 1.4rem;
+  }
+
+  .nav-overlay-grid,
+  .hero-roman-seals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .prologus-canvas-window {
+    min-height: 240px;
+  }
+
+  .tabula-3d-stage {
+    min-height: 100vh;
+  }
+
+  .tabula-dock {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+    padding: 0.52rem;
+  }
+
+  .dock-tessera-btn {
+    padding: 0.36rem 0.35rem;
+    gap: 0.26rem;
+    font-size: 0.65rem;
+  }
+
+  .dock-key {
+    width: 17px;
+    height: 17px;
+    font-size: 0.58rem;
+  }
+
+  .chapter-band {
+    padding: 2.9rem 0;
+  }
+
+  .torn-seam {
+    height: 92px;
+  }
+
+  .torn-seam-rule {
+    display: none;
+  }
+
+  .i2c-readout-bar,
+  .binary-map-strip,
+  .chain-steps,
+  .ioc-table-grid,
+  .palette-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .bays-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .wax-seal-center {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 1rem;
+  }
+
+  .wax-seal-prompt {
+    align-items: center;
+  }
+
+  .wax-stamp-wrap--overlay {
+    left: 50%;
+    top: 1rem;
+    margin-top: 0;
+    margin-left: -39px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .topo-link--flow {
+    animation: none !important;
+  }
+}

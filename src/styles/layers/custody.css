@@ -1,0 +1,227 @@
+/* ==========================================================================
+   Layer: sections (custody) — Pars IV Double-Page Spread & Reconciler
+   ========================================================================== */
+
+.custody-header-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: end;
+  margin-bottom: 1.5rem;
+}
+
+.codex-axiom {
+  margin: 0;
+  padding: 0.82rem 1.12rem;
+  border-left: 2.5px solid var(--gold);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--gold-soft);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.02rem;
+}
+
+.double-page-spread {
+  display: grid;
+  grid-template-columns: 1fr 4px 1fr;
+  background: var(--surface-folio);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-folio);
+  overflow: hidden;
+}
+
+.spread-page {
+  min-width: 0;
+  max-width: 100%;
+  padding: 1.45rem;
+}
+
+.spread-spine {
+  background: linear-gradient(
+    to right,
+    var(--spine-edge),
+    var(--gold),
+    var(--spine-edge)
+  );
+}
+
+.spread-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  padding-bottom: 0.62rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.88rem;
+}
+
+.spread-page-head > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.spread-latin {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+}
+
+[data-theme="light"] .spread-latin {
+  color: var(--gold);
+}
+
+.spread-objectid {
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.json-view {
+  margin: 0;
+  padding: 0.75rem;
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  font-size: 0.69rem;
+  line-height: 1.48;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+.custody-anchor-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.52rem;
+}
+
+.anchor-meta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  padding-bottom: 0.44rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.anchor-meta-row code,
+.anchor-hash {
+  font-size: 0.71rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.custody-verdict {
+  margin-top: 0.5rem;
+  padding: 0.72rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface-inset);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.custody-verdict--ok {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.custody-verdict--tamper {
+  border-color: var(--wax-bright);
+  background: var(--wax-soft);
+}
+
+.verdict-hashes {
+  margin-top: 0.32rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.custody-deep-section {
+  margin-top: 1.75rem;
+}
+
+.reconciler-ledger {
+  background: var(--surface-folio);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1.3rem;
+  margin-bottom: 1.4rem;
+}
+
+.reconciler-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+  padding-bottom: 0.72rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.9rem;
+}
+
+.reconciler-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.pipeline-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.pipeline-step {
+  min-width: 0;
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-left: 2.5px solid var(--gold);
+  border-radius: var(--radius-xs);
+  padding: 0.82rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.pipeline-step.is-fault {
+  border-color: var(--wax-bright);
+  border-left-color: var(--wax-bright);
+  background: var(--wax-soft);
+}
+
+.pipeline-step.is-healed {
+  border-color: var(--ok);
+  border-left-color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.pipeline-num {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.76rem;
+  color: var(--gold-bright);
+}
+
+[data-theme="light"] .pipeline-num {
+  color: var(--gold);
+}
+
+.pipeline-step strong {
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.pipeline-step span:last-child {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}

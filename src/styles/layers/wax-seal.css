@@ -1,0 +1,180 @@
+/* ==========================================================================
+   Layer: components (wax-seal) — Tearable Wax Seal Quarantine Chamber
+   ========================================================================== */
+
+.quarantine-band {
+  margin-top: 2rem;
+}
+
+.wax-seal-chamber {
+  position: relative;
+  min-height: 224px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-folio);
+  overflow: hidden;
+  box-shadow: var(--shadow-folio);
+}
+
+.wax-seal-content {
+  padding: 1.25rem 1.4rem;
+}
+
+.wax-seal-revealed-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.9rem;
+}
+
+.wax-seal-status-tag {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.92rem;
+  color: var(--wax-bright);
+  font-weight: 600;
+}
+
+.ioc-table-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem 1.4rem;
+}
+
+.ioc-ledger-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.ioc-kind {
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+}
+
+[data-theme="light"] .ioc-kind {
+  color: var(--gold);
+}
+
+.ioc-value {
+  font-size: 0.75rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.ioc-note {
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.wax-seal-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+}
+
+.wax-flap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 54%;
+  will-change: transform, opacity;
+}
+
+.wax-flap--left {
+  left: -2%;
+  transform-origin: left center;
+}
+
+.wax-flap--right {
+  right: -2%;
+  transform-origin: right center;
+}
+
+.wax-flap-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.wax-seal-center {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  padding: 1rem 1.5rem;
+  max-width: 92%;
+}
+
+.wax-stamp-wrap {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  flex-shrink: 0;
+  will-change: transform, opacity;
+}
+
+.wax-stamp-wrap--overlay {
+  position: absolute;
+  left: 1.5rem;
+  top: 50%;
+  margin-top: -39px;
+}
+
+.wax-stamp-svg {
+  width: 78px;
+  height: 78px;
+  display: block;
+  filter: drop-shadow(var(--shadow-wax-stamp));
+}
+
+.wax-seal-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.32rem;
+}
+
+.wax-seal-title {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.wax-seal-subtitle {
+  margin: 0 0 0.25rem;
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+  max-width: 48ch;
+}
+
+.btn-wax {
+  padding: 0.52rem 1.15rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--wax-border);
+  background: var(--wax);
+  color: var(--ink-on-wax);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--transition), background-color var(--transition);
+}
+
+.btn-wax:hover {
+  background: var(--wax-hover);
+  transform: translateY(-1px);
+}

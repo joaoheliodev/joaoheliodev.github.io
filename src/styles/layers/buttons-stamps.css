@@ -1,0 +1,169 @@
+/* ==========================================================================
+   Layer: components (buttons-stamps) — Headings, Buttons & Marginalia Stamps
+   ========================================================================== */
+
+.latin-incipit {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  font-style: italic;
+  font-size: 1.06rem;
+  color: var(--gold-bright);
+  margin: 0 0 0.28rem;
+}
+
+[data-theme="light"] .latin-incipit {
+  color: var(--gold);
+}
+
+.chapter-marker {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.chapter-numeral {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: 2.85rem;
+  font-weight: 700;
+  line-height: 0.92;
+  color: var(--gold-bright);
+  padding-right: 0.95rem;
+  border-right: 1.5px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+[data-theme="light"] .chapter-numeral {
+  color: var(--gold);
+}
+
+.chapter-heading {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: clamp(1.58rem, 2.9vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  margin: 0;
+  color: var(--ink);
+}
+
+.btn-codex {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.66rem 1.28rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--transition), background-color var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.btn-codex--primary {
+  background: var(--gold);
+  color: var(--ink-on-gold);
+  border-color: var(--gold);
+}
+
+[data-theme="light"] .btn-codex--primary {
+  background: var(--navy);
+  color: var(--ink-on-navy);
+  border-color: var(--navy);
+}
+
+.btn-codex--primary:hover {
+  background: var(--gold-bright);
+  color: var(--ink-on-gold);
+  transform: translateY(-1px);
+}
+
+[data-theme="light"] .btn-codex--primary:hover {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ink-on-gold);
+}
+
+.btn-codex--ghost {
+  background: var(--surface-folio);
+  color: var(--ink);
+}
+
+.btn-codex--ghost:hover {
+  background: var(--gold-soft);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.btn-compact {
+  padding: 0.48rem 0.92rem;
+  font-size: 0.78rem;
+}
+
+.editorial-link {
+  display: inline-block;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--border-strong);
+  padding: 0.16rem 0;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+  text-decoration: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition: color var(--transition), border-color var(--transition);
+}
+
+[data-theme="light"] .editorial-link {
+  color: var(--gold);
+}
+
+.editorial-link:hover {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+/* Ledger Marginalia Stamp (Replaces generic ALL-CAPS rounded pill badges) */
+.marginalia-stamp {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.62rem;
+  border: 1px solid var(--border);
+  border-left: 2.5px solid var(--gold);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: var(--surface-inset);
+  white-space: nowrap;
+}
+
+.marginalia-stamp--ok {
+  border-color: var(--ok-border);
+  border-left-color: var(--ok);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.marginalia-stamp--warn {
+  border-color: var(--alta-border);
+  border-left-color: var(--alta);
+  background: var(--alta-soft);
+  color: var(--alta);
+}
+
+.marginalia-stamp--critica {
+  border-color: var(--wax-border-soft);
+  border-left-color: var(--wax-bright);
+  background: var(--wax-soft);
+  color: var(--wax-bright);
+}

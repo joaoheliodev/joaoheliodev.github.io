@@ -1,0 +1,347 @@
+/* ==========================================================================
+   Layer: sections (index-colophon) — Archival Ledger, Academic & Colophon
+   ========================================================================== */
+
+.archive-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.archival-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.35rem 1.5rem;
+  background: var(--surface-folio);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-sm);
+  margin-bottom: 1.5rem;
+}
+
+.archival-masthead-copy {
+  max-width: 62ch;
+}
+
+.archival-masthead-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  margin-bottom: 0.25rem;
+}
+
+.archival-handle {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+}
+
+.github-bio-line {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.94rem;
+}
+
+.github-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+/* Asymmetric Open Ledger Entries (Replaces 2x2 SaaS rounded card grid!) */
+.codex-index-ledger {
+  border-top: 1.5px solid var(--border-strong);
+}
+
+.codex-index-entry {
+  display: grid;
+  grid-template-columns: 0.78fr 1.22fr;
+  gap: 2rem;
+  padding: 1.55rem 0;
+  border-bottom: 1px solid var(--border);
+  align-items: start;
+}
+
+.codex-entry-sig {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  margin-bottom: 0.28rem;
+}
+
+.codex-entry-folio {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+}
+
+[data-theme="light"] .codex-entry-folio {
+  color: var(--gold);
+}
+
+.codex-entry-layer {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-subtle);
+}
+
+.codex-entry-title {
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  font-weight: 700;
+  margin: 0 0 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.codex-entry-title a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.codex-entry-title a:hover {
+  color: var(--gold-bright);
+  border-bottom-color: var(--gold-bright);
+}
+
+[data-theme="light"] .codex-entry-title a:hover {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+}
+
+.codex-entry-domain {
+  margin: 0 0 0.65rem;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.codex-stack-tags {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.codex-stack-tags li {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--trace);
+  padding: 0.16rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface-inset);
+}
+
+.repo-card-summary {
+  margin: 0 0 0.55rem;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.repo-card-highlights {
+  margin: 0 0 0.7rem;
+  padding-left: 1.15rem;
+  font-size: 0.89rem;
+  color: var(--ink-muted);
+}
+
+.repo-card-highlights li {
+  margin-bottom: 0.28rem;
+}
+
+.codex-entry-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+}
+
+.tabula-grid {
+  display: grid;
+  grid-template-columns: 1.42fr 0.88fr;
+  gap: 2.4rem;
+  align-items: start;
+}
+
+.ledger-rows {
+  border-top: 1.5px solid var(--border-strong);
+}
+
+.ledger-row {
+  padding: 0.95rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ledger-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.28rem;
+}
+
+.ledger-row-head strong {
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  color: var(--ink);
+}
+
+.ledger-folio-num {
+  color: var(--gold-bright);
+  margin-right: 0.25rem;
+}
+
+[data-theme="light"] .ledger-folio-num {
+  color: var(--gold);
+}
+
+.ledger-row-head em {
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  color: var(--gold-bright);
+}
+
+[data-theme="light"] .ledger-row-head em {
+  color: var(--gold);
+}
+
+.ledger-row p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+}
+
+.academic-margin-folio {
+  background: var(--surface-folio);
+  border: 1px solid var(--border);
+  border-top: 2.5px solid var(--gold);
+  border-radius: var(--radius-md);
+  padding: 1.45rem;
+  box-shadow: var(--shadow-folio);
+}
+
+.academic-title {
+  font-family: var(--font-display);
+  font-size: 1.16rem;
+  margin: 0 0 0.6rem;
+}
+
+.academic-project-note {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+
+.academic-sub {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+  margin-bottom: 0.3rem;
+}
+
+[data-theme="light"] .academic-sub {
+  color: var(--gold);
+}
+
+/* Colophon (Asymmetric Closing Stage Over Open 3D Sanctuary) */
+.colophon {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  padding: 4.5rem 0;
+  min-height: 78vh;
+  display: flex;
+  align-items: center;
+}
+
+.colophon-torn-top {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 26px;
+  display: block;
+  pointer-events: none;
+  transform: rotate(180deg);
+}
+
+.colophon-two-col {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.06fr 0.94fr;
+  gap: 2.4rem;
+  align-items: center;
+}
+
+.colophon-card {
+  pointer-events: auto;
+  background: var(--hud-backdrop);
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--gold);
+  border-radius: var(--radius-md);
+  padding: 1.85rem;
+  box-shadow: var(--shadow-folio);
+}
+
+.colophon-heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.48rem, 2.6vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.12;
+  margin: 0 0 0.7rem;
+}
+
+.colophon-copy {
+  margin: 0 0 1.2rem;
+  color: var(--ink-muted);
+}
+
+.colophon-contact-ledger {
+  border-top: 1px solid var(--border);
+  margin-bottom: 1.25rem;
+}
+
+.colophon-contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.48rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.colophon-contact-key {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.colophon-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.colophon-3d-window {
+  min-height: 320px;
+  pointer-events: none;
+}

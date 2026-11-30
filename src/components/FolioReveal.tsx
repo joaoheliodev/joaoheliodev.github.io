@@ -24,7 +24,6 @@ export function FolioReveal({ children, className, yOffset = 14 }: FolioRevealPr
   });
 
   const y = useTransform(smooth, [0, 1], [yOffset, 0]);
-  const opacity = useTransform(smooth, [0, 1], [0.72, 1]);
 
   if (prefersReduced) {
     return (
@@ -38,7 +37,7 @@ export function FolioReveal({ children, className, yOffset = 14 }: FolioRevealPr
     <motion.div
       ref={ref}
       className={className}
-      style={{ y, opacity, willChange: 'transform, opacity' }}
+      style={{ y, opacity: 1, willChange: 'transform' }}
     >
       {children}
     </motion.div>

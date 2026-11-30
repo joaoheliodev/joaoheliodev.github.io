@@ -1,0 +1,213 @@
+/* ==========================================================================
+   Layer: sections (prologus) — Open Hero Stage, Signature & Plumb-Line Cue
+   ========================================================================== */
+
+.prologus {
+  position: relative;
+  padding: 2.4rem 0 3.6rem;
+  min-height: calc(100vh - 62px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.prologus-stage-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.06fr 0.94fr;
+  gap: 2rem;
+  align-items: center;
+}
+
+.prologus-copy {
+  pointer-events: auto;
+  padding: 1.35rem 1.8rem 1.35rem 0.4rem;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(
+    closest-side at 46% 50%,
+    var(--topbar-bg) 32%,
+    transparent 100%
+  );
+}
+
+.hero-folio-sig {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+
+.hero-folio-ref {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.hero-folio-rule {
+  width: 28px;
+  height: 1px;
+  background: var(--border-strong);
+}
+
+.hero-latin-whisper {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--gold-bright);
+}
+
+[data-theme="light"] .hero-latin-whisper {
+  color: var(--gold);
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: clamp(3.3rem, 7.1vw, 5.8rem);
+  font-weight: 700;
+  letter-spacing: -0.028em;
+  line-height: 0.94;
+  margin: 0 0 1.2rem;
+  color: var(--ink);
+}
+
+.hero-title-surname {
+  color: var(--gold-bright);
+}
+
+[data-theme="light"] .hero-title-surname {
+  color: var(--navy);
+}
+
+.hero-subtitle {
+  font-size: clamp(0.98rem, 1.3vw, 1.08rem);
+  line-height: 1.62;
+  color: var(--ink-muted);
+  margin: 0 0 1.6rem;
+  max-width: 40ch;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-bottom: 1.55rem;
+}
+
+.hero-seal-ledger {
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-width: 48ch;
+}
+
+.hero-seal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 0.9rem;
+}
+
+.hero-roman-seals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.roman-seal {
+  padding: 0.32rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--hud-backdrop);
+  text-decoration: none;
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  min-width: 0;
+  transition: border-color var(--transition), background-color var(--transition), color var(--transition);
+}
+
+.roman-seal:hover {
+  border-color: var(--border-strong);
+  background: var(--gold-soft);
+}
+
+.roman-seal.is-verified {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.roman-seal-num {
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+[data-theme="light"] .roman-seal-num {
+  color: var(--gold);
+}
+
+.roman-seal.is-verified .roman-seal-num,
+.roman-seal.is-verified .roman-seal-lbl {
+  color: var(--ok);
+}
+
+.roman-seal-lbl {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prologus-canvas-window {
+  min-height: 440px;
+  pointer-events: none;
+}
+
+/* Architectural Plumb-Line Cue (Replaces generic SaaS mouse-wheel oval) */
+.plumb-cue {
+  position: absolute;
+  bottom: 1.15rem;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ink-muted);
+}
+
+.plumb-cue-label {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  transition: color var(--transition);
+}
+
+.plumb-cue:hover .plumb-cue-label {
+  color: var(--gold-bright);
+}
+
+[data-theme="light"] .plumb-cue:hover .plumb-cue-label {
+  color: var(--gold);
+}
+
+.plumb-cue-line {
+  width: 1px;
+  height: 28px;
+  background: linear-gradient(to bottom, var(--gold-bright), transparent);
+}
+
+[data-theme="light"] .plumb-cue-line {
+  background: linear-gradient(to bottom, var(--gold), transparent);
+}

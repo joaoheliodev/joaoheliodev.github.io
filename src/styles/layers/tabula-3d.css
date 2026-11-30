@@ -1,0 +1,137 @@
+/* ==========================================================================
+   Layer: sections (tabula-3d) — Tabula Romana 3D Interactive Stage
+   ========================================================================== */
+
+.tabula-3d-stage {
+  position: relative;
+  min-height: 130vh;
+  padding: 1.5rem 0 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.tabula-sticky-header {
+  position: sticky;
+  top: 72px;
+  z-index: 4;
+  pointer-events: none;
+  padding-top: 0.45rem;
+}
+
+.tabula-header-inner {
+  text-align: center;
+  max-width: 920px;
+  padding: 0.7rem 1.4rem;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(
+    closest-side at 50% 50%,
+    var(--topbar-bg) 28%,
+    transparent 100%
+  );
+}
+
+.tabula-header-eyebrow {
+  margin-bottom: 0.2rem;
+}
+
+.tabula-monumental-title {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: clamp(2.15rem, 4.6vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.4rem;
+  color: var(--ink);
+  text-shadow: var(--shadow-monumental-title);
+}
+
+.tabula-monumental-title.is-skill-active {
+  font-size: clamp(1.72rem, 3.5vw, 2.95rem);
+}
+
+.tabula-header-desc {
+  margin: 0 auto 0.72rem;
+  max-width: 58ch;
+  color: var(--ink-muted);
+  font-size: 0.96rem;
+}
+
+.tabula-header-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  pointer-events: auto;
+}
+
+.tabula-mobile-dock-wrap {
+  width: 100%;
+  margin-top: auto;
+  pointer-events: none;
+}
+
+.tabula-dock-mobile-only {
+  display: none;
+}
+
+.tabula-dock {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.42rem;
+  padding: 0.65rem;
+  background: var(--hud-backdrop);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.dock-tessera-btn {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.48rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: var(--surface-folio);
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition), color var(--transition);
+}
+
+.dock-tessera-btn:hover,
+.dock-tessera-btn.is-active {
+  border-color: var(--gold-bright);
+  background: var(--gold-soft);
+  color: var(--ink);
+}
+
+.dock-key {
+  width: 19px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--gold-bright);
+  flex-shrink: 0;
+}
+
+[data-theme="light"] .dock-key {
+  color: var(--gold);
+}
+
+.dock-code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
