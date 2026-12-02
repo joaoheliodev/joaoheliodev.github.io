@@ -137,6 +137,7 @@ declare global {
       triangles: number;
       instances: number;
       tier: number;
+      texturesReady: boolean;
     };
   }
 }

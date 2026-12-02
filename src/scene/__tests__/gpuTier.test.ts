@@ -1,4 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import {
+  FRAME_PRIORITY_POST,
+  FRAME_PRIORITY_RESET,
+  FRAME_PRIORITY_UPDATE,
+} from '../constants';
 import { buildFlutedColumnGeometry } from '../geometries/architectureGeometries';
 import { classifyGpuTierFromSignals, type GpuProbeSignals } from '../gpuProbe';
 import { getTierRenderConfig } from '../gpuTier';
@@ -67,5 +72,11 @@ describe('GPU 4-Tier Classification & Geometry Symmetry', () => {
     expect(mobileGeo.index?.count).toBe(40 * 4 * 6);
     desktopGeo.dispose();
     mobileGeo.dispose();
+  });
+
+  it('mantém todas as prioridades de useFrame <= 0 para não desativar o auto-render do R3F', () => {
+    expect(FRAME_PRIORITY_RESET).toBeLessThan(FRAME_PRIORITY_UPDATE);
+    expect(FRAME_PRIORITY_UPDATE).toBeLessThan(FRAME_PRIORITY_POST);
+    expect(FRAME_PRIORITY_POST).toBeLessThanOrEqual(0);
   });
 });

@@ -2,6 +2,7 @@ import { memo, useRef } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { MathUtils, type Group, type MeshStandardMaterial } from 'three';
 import { createKeyTesseraPbrTextures, LAYER_COLORS } from '../../textures';
+import { FRAME_PRIORITY_UPDATE } from '../constants';
 import { ENGRAVED_NORMAL_SCALE, MARBLE_NORMAL_SCALE } from '../lib/scratch';
 import type { StoneKeyProps } from '../types';
 
@@ -95,7 +96,7 @@ export const StoneKeyTile = memo(function StoneKeyTile({
     if (keyResidual > residualRef.current.keyDelta) {
       residualRef.current.keyDelta = keyResidual;
     }
-  });
+  }, FRAME_PRIORITY_UPDATE);
 
   const handleOver = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();

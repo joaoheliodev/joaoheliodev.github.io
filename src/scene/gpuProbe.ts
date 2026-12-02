@@ -95,12 +95,19 @@ export function detectInitialGpuTier(forceRecompute = false): GpuDetectionResult
     probe.width = 1;
     probe.height = 1;
 
-    const attrs: WebGLContextAttributes = {
+    const strictAttrs: WebGLContextAttributes = {
       failIfMajorPerformanceCaveat: !force3d,
       powerPreference: 'high-performance',
     };
+    const fallbackAttrs: WebGLContextAttributes = {
+      powerPreference: 'high-performance',
+    };
 
-    const gl = probe.getContext('webgl2', attrs) ?? probe.getContext('webgl', attrs);
+    const gl =
+      probe.getContext('webgl2', strictAttrs) ??
+      probe.getContext('webgl', strictAttrs) ??
+      probe.getContext('webgl2', fallbackAttrs) ??
+      probe.getContext('webgl', fallbackAttrs);
 
     if (gl) {
       try {

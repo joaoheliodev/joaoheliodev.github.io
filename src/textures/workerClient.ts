@@ -132,7 +132,10 @@ function getOrSpawnWorker(): Worker | null {
   }
 }
 
-function sendRaw(body: RequestBody): Promise<Extract<WorkerResponse, { ok: true }>> {
+function sendRaw(
+  body: RequestBody,
+  timeoutMs = 8000
+): Promise<Extract<WorkerResponse, { ok: true }>> {
   const worker = getOrSpawnWorker();
   if (!worker) {
     return Promise.reject(new Error('Texture worker unavailable'));
@@ -142,7 +145,22 @@ function sendRaw(body: RequestBody): Promise<Extract<WorkerResponse, { ok: true 
   const msg: WorkerRequest = { ...body, id };
 
   return new Promise((resolve, reject) => {
-    inFlight.set(id, { resolve, reject });
+    const timer = setTimeout(() => {
+      if (inFlight.delete(id)) {
+        reject(new Error(`Texture worker request timed out (${body.type})`));
+      }
+    }, timeoutMs);
+
+    inFlight.set(id, {
+      resolve: (res) => {
+        clearTimeout(timer);
+        resolve(res);
+      },
+      reject: (err) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    });
     worker.postMessage(msg);
   });
 }
@@ -158,10 +176,13 @@ export function ensureTextureWorkerReady(): Promise<WorkerCapabilities> {
     }
 
     try {
-      const res = await sendRaw({
-        type: 'INIT_FONTS',
-        fontUrls: resolveFontUrls(),
-      });
+      const res = await sendRaw(
+        {
+          type: 'INIT_FONTS',
+          fontUrls: resolveFontUrls(),
+        },
+        3500
+      );
       capabilities = {
         available: true,
         offscreenSupported: res.offscreenSupported === true,
@@ -169,6 +190,9 @@ export function ensureTextureWorkerReady(): Promise<WorkerCapabilities> {
       };
       return capabilities;
     } catch {
+      workerFailed = true;
+      workerInstance?.terminate();
+      workerInstance = null;
       capabilities = { available: false, offscreenSupported: false, fontsSupported: false };
       return capabilities;
     }

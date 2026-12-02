@@ -13,6 +13,7 @@ import { CathedralBackdrop3D } from './components/CathedralBackdrop3D';
 import { CathedralEnvironment } from './components/CathedralEnvironment';
 import { SanctuaryCameraRig } from './components/SanctuaryCameraRig';
 import { SanctuaryMonolith } from './components/SanctuaryMonolith';
+import { FRAME_PRIORITY_POST, FRAME_PRIORITY_RESET } from './constants';
 import type { DampResidualTracker, SanctuarySceneProps } from './types';
 
 /* --------------------------------------------------------------------------
@@ -76,19 +77,20 @@ export function SanctuaryScene({
     return warmAlternateThemeTextures(theme, fontsReady, TESSERAE);
   }, [fontsReady, keepDualThemeWarm, theme]);
 
-  // Reset residual damping accumulator at start of each tick
+  // Reset residual damping accumulator at start of each tick (priority <= 0 preserves R3F auto-render!)
   useFrame(() => {
     residualRef.current.cameraDelta = 0;
     residualRef.current.monolithDelta = 0;
     residualRef.current.keyDelta = 0;
-  }, -100);
+  }, FRAME_PRIORITY_RESET);
 
   // End-of-frame: notify poster cross-fade, enforce isSettled in 'demand', and run FPS probe
   useFrame((state, delta) => {
     if (!firstFrameFiredRef.current) {
+      const hasRenderedGeometry = state.gl.info.render.triangles > 1000;
       const marbleReady = sanctuaryTextureStore.isJobReady(`${theme}:marble`);
       const elapsedMs = performance.now() - mountedAtRef.current;
-      if (marbleReady || elapsedMs > 220) {
+      if (hasRenderedGeometry && (marbleReady || elapsedMs > 220)) {
         firstFrameFiredRef.current = true;
         onFirstFrame?.();
       } else if (frameloop === 'demand') {
@@ -146,7 +148,7 @@ export function SanctuaryScene({
         }
       }
     }
-  }, 100);
+  }, FRAME_PRIORITY_POST);
 
   const fogColor = theme === 'dark' ? '#111727' : '#F6F0E2';
   const castShadows = tierConfig.shadowMapSize > 0;

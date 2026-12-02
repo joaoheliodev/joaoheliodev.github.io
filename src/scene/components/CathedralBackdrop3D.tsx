@@ -30,6 +30,7 @@ import {
   COL_SHAFT_H,
   COL_Y_BASE,
   COL_Y_CAP,
+  FRAME_PRIORITY_UPDATE,
   ROSETTE_COUNT,
 } from '../constants';
 import {
@@ -292,7 +293,7 @@ export function CathedralBackdrop3D({
         backdrop.position.y = MathUtils.damp(backdrop.position.y, scrollProg * 0.65, 2.0, dt);
       }
     }
-  });
+  }, FRAME_PRIORITY_UPDATE);
 
   const stoneCol = theme === 'dark' ? '#1E2A48' : '#EDE3CC';
   const trimStone = theme === 'dark' ? '#162039' : '#E3D6B8';

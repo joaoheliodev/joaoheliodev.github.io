@@ -27,6 +27,7 @@ import {
 import {
   FINIAL_POSITIONS,
   FOOT_POSITIONS,
+  FRAME_PRIORITY_UPDATE,
   FRONT_TRIGLYPHS,
   KEY_POSITIONS,
   LAUREL_COUNT,
@@ -498,7 +499,7 @@ export function SanctuaryMonolith({
       Math.abs(monolith.rotation.z - trzImpulse) +
       Math.abs(nextScale - ts) +
       lightResidual;
-  });
+  }, FRAME_PRIORITY_UPDATE);
 
   return (
     <group

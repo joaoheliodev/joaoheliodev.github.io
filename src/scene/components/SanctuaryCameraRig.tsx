@@ -1,6 +1,7 @@
 import { useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils } from 'three';
+import { FRAME_PRIORITY_UPDATE } from '../constants';
 import { SCRATCH_LOOKAT } from '../lib/scratch';
 import type { DampResidualTracker, SanctuaryMetrics } from '../types';
 
@@ -68,7 +69,7 @@ export function SanctuaryCameraRig({
       Math.abs(state.camera.position.y - targetCamY) +
       Math.abs(state.camera.position.z - targetCamZ) +
       Math.abs(lookYRef.current - targetLookY);
-  });
+  }, FRAME_PRIORITY_UPDATE);
 
   return null;
 }

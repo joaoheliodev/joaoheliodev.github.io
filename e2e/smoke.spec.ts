@@ -93,4 +93,59 @@ test.describe('Codex Custodis — Smoke Tests', () => {
     await expect(page.locator('section.prologus')).toBeVisible();
     await context.close();
   });
+
+  test('renderiza a Tabula Romana 3D real no Canvas WebGL (?force3d=1) com malha completa', async ({
+    page,
+  }) => {
+    await page.goto('/?force3d=1');
+
+    const hasWebGL = await page.evaluate(() => {
+      const c = document.createElement('canvas');
+      const gl = c.getContext('webgl2') ?? c.getContext('webgl');
+      if (!gl) return false;
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      return true;
+    });
+    test.skip(!hasWebGL, 'Ambiente headless sem suporte a WebGL/SwiftShader');
+
+    await expect(page.locator('.sanctuary-stage canvas')).toBeVisible({ timeout: 15_000 });
+
+    await expect
+      .poll(
+        async () =>
+          page.evaluate(() => {
+            const fn = (
+              window as Window & {
+                __CODEX_WEBGL_STATS__?: () => {
+                  drawCalls: number;
+                  triangles: number;
+                  texturesReady: boolean;
+                };
+              }
+            ).__CODEX_WEBGL_STATS__;
+            const s = fn?.();
+            return Boolean(s && s.triangles > 40_000 && s.drawCalls > 25 && s.texturesReady);
+          }),
+        { timeout: 15_000 }
+      )
+      .toBe(true);
+
+    const stats = await page.evaluate(() => {
+      const fn = (
+        window as Window & {
+          __CODEX_WEBGL_STATS__?: () => {
+            drawCalls: number;
+            triangles: number;
+            tier: number;
+            texturesReady: boolean;
+          };
+        }
+      ).__CODEX_WEBGL_STATS__;
+      return fn ? fn() : { drawCalls: 0, triangles: 0, tier: 0, texturesReady: false };
+    });
+
+    expect(stats.drawCalls).toBeGreaterThan(25);
+    expect(stats.triangles).toBeGreaterThan(40_000);
+    expect(stats.texturesReady).toBe(true);
+  });
 });

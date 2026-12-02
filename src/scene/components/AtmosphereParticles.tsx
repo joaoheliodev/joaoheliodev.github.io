@@ -11,7 +11,7 @@ import {
 } from 'three';
 import type { ThemeMode } from '../../data/codexData';
 import { createIncenseWispTexture } from '../../textures';
-import { MOTE_COUNT, WISP_COUNT } from '../constants';
+import { FRAME_PRIORITY_UPDATE, MOTE_COUNT, WISP_COUNT } from '../constants';
 import { buildMoteGeometry } from '../geometries/architectureGeometries';
 import { SCRATCH_COLOR, SCRATCH_OBJ } from '../lib/scratch';
 import { createMoteSeeds, createWispSeeds } from '../lib/seeds';
@@ -126,7 +126,7 @@ export function DistantMoteField({
       dt
     );
     mesh.position.y = Math.sin(state.clock.elapsedTime * 0.35) * 0.22;
-  });
+  }, FRAME_PRIORITY_UPDATE);
 
   return (
     <instancedMesh ref={meshRef} args={[geometry, material, MOTE_COUNT]} frustumCulled={false} />
@@ -196,7 +196,7 @@ export function IncenseSmokeField({
 
     staticPoseAppliedRef.current = false;
     updateWispMatrices(mesh, seeds, mesh.count, state.clock.elapsedTime);
-  });
+  }, FRAME_PRIORITY_UPDATE);
 
   if (wispCount <= 0) {
     return null;

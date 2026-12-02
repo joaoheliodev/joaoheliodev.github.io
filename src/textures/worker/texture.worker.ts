@@ -173,27 +173,25 @@ async function loadWorkerFonts(specs: WorkerFontSpec[]): Promise<boolean> {
     let loadedCount = 0;
     await Promise.all(
       specs.map(async (spec) => {
+        let timer: ReturnType<typeof setTimeout> | undefined;
         try {
           const face = new FontFace(spec.family, `url(${JSON.stringify(spec.url)})`, {
             weight: spec.weight,
             style: spec.style,
           });
-          const loaded = await face.load();
+          const timeout = new Promise<never>((_, reject) => {
+            timer = setTimeout(() => reject(new Error('Font subset load timeout')), 2500);
+          });
+          const loaded = await Promise.race([face.load(), timeout]);
           workerSelf.fonts?.add?.(loaded);
           loadedCount++;
         } catch {
           // Individual subset failure handled via loadedCount check
+        } finally {
+          if (timer !== undefined) clearTimeout(timer);
         }
       })
     );
-
-    if (workerSelf.fonts.ready) {
-      try {
-        await workerSelf.fonts.ready;
-      } catch {
-        // Ignore ready rejection if faces already added
-      }
-    }
 
     fontsLoaded = loadedCount >= 2;
     return fontsLoaded;

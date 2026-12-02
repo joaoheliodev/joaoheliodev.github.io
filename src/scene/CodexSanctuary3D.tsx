@@ -289,23 +289,33 @@ export function SanctuaryCanvasStage({
           setRendererMaxAnisotropy(gl.capabilities.getMaxAnisotropy());
           camera.lookAt(0, 0.15, 0);
 
-          window.__CODEX_WEBGL_STATS__ = () => ({
-            drawCalls: gl.info.render.calls,
-            triangles: gl.info.render.triangles,
-            instances:
-              tierConfig.moteCount +
-              tierConfig.wispCount +
-              COL_COUNT * 7 +
-              ROSETTE_COUNT * 2 +
-              ARCH_COUNT * 3 +
-              SPOKE_COUNT * 2 +
-              FOOT_POSITIONS.length +
-              FINIAL_POSITIONS.length +
-              TRIGLYPH_COUNT +
-              LAUREL_COUNT +
-              TESSERAE.length,
-            tier: tierConfig.tier,
-          });
+          window.__CODEX_WEBGL_STATS__ = () => {
+            const activeTheme = sanctuaryTextureStore.getActiveTheme();
+            const texturesReady =
+              sanctuaryTextureStore.isJobReady(`${activeTheme}:marble`) &&
+              sanctuaryTextureStore.isJobReady(`${activeTheme}:tesseraBatch`) &&
+              sanctuaryTextureStore.isJobReady(`${activeTheme}:architrave`) &&
+              sanctuaryTextureStore.isJobReady('shared:waxSeal');
+
+            return {
+              drawCalls: gl.info.render.calls,
+              triangles: gl.info.render.triangles,
+              instances:
+                tierConfig.moteCount +
+                tierConfig.wispCount +
+                COL_COUNT * 7 +
+                ROSETTE_COUNT * 2 +
+                ARCH_COUNT * 3 +
+                SPOKE_COUNT * 2 +
+                FOOT_POSITIONS.length +
+                FINIAL_POSITIONS.length +
+                TRIGLYPH_COUNT +
+                LAUREL_COUNT +
+                TESSERAE.length,
+              tier: tierConfig.tier,
+              texturesReady,
+            };
+          };
 
           gl.domElement.addEventListener(
             'webglcontextlost',

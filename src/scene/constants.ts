@@ -1,6 +1,12 @@
 export const MOTE_COUNT = 160;
 export const WISP_COUNT = 16;
 
+// R3F useFrame priorities MUST stay <= 0: in @react-three/fiber, any subscriber with
+// priority > 0 increments state.internal.priority and disables automatic gl.render(scene, camera).
+export const FRAME_PRIORITY_RESET = -20;
+export const FRAME_PRIORITY_UPDATE = -10;
+export const FRAME_PRIORITY_POST = 0;
+
 // Camera screen-space basis for position = [-7.2, 7.6, 7.6] looking at [0, 0.15, 0]
 export const ISO_RIGHT: [number, number, number] = [0.726, 0, 0.688];
 export const ISO_UP: [number, number, number] = [-0.398, 0.815, 0.42];
